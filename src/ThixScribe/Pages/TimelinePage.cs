@@ -685,7 +685,7 @@ public sealed class TimelineEventForm : UserControl
     private readonly NumericUpDown _duration = new() { Minimum = 0, Maximum = 60 * 24 * 365 * 100, Increment = 1, FormatString = "N0", Width = 150 };
     private readonly ComboBox _durationUnit = new() { ItemsSource = new[] { "Minuten", "Stunden", "Tage" }, SelectedIndex = 0, MinWidth = 130 };
     private readonly AutoCompleteBox _track = new() { FilterMode = AutoCompleteFilterMode.ContainsOrdinal, MinimumPrefixLength = 0, Watermark = TimelineService.MainTrack };
-    private readonly PaletteChoice _color = new();
+    private readonly PaletteSwatches _color = new();
     private readonly TextBox _description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 140 };
     private readonly StackPanel _elements = new() { Spacing = 14 };
     private readonly StackPanel _scenes = new() { Spacing = 14 };
@@ -996,72 +996,5 @@ public sealed class TimelineEventForm : UserControl
         var panel = new StackPanel { MaxWidth = 620, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(0, 12, 0, 0) };
         panel.Children.AddRange(children);
         return panel;
-    }
-
-    /// <summary>
-    /// The eight colours of the data palette as round swatches (the name as tooltip and for screen readers); the chosen one has a ring
-    /// and a tick (never the colour alone). The swatches follow light and dark. (The same look and API as Controls/PaletteSwatches of the
-    /// organizer; once both are on one branch, this one goes.)
-    /// </summary>
-    private sealed class PaletteChoice : WrapPanel
-    {
-        private const double DotSize = 26;
-        private readonly List<(Button Button, Ellipse Ring, Ellipse Dot, MatIcon Check)> _swatches = [];
-        private int _selectedIndex;
-
-        public PaletteChoice()
-        {
-            Orientation = Orientation.Horizontal;
-            foreach (var color in DataPalette.Colors)
-            {
-                var ring = new Ellipse { Width = DotSize + 8, Height = DotSize + 8, StrokeThickness = 2 }.Use(Shape.StrokeProperty, "Mat.Text");
-                var dot = new Ellipse { Width = DotSize, Height = DotSize };
-                var check = new MatIcon { Icon = "check", Size = 14, StrokeWidth = 3, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center };
-                var button = new Button
-                {
-                    Content = new Panel { Children = { ring, dot, check } },
-                    Width = DotSize + 12,
-                    Height = DotSize + 12,
-                    MinHeight = 0,
-                    Padding = new Thickness(0),
-                    CornerRadius = new CornerRadius((DotSize + 12) / 2),
-                    HorizontalContentAlignment = HorizontalAlignment.Center,
-                    VerticalContentAlignment = VerticalAlignment.Center,
-                }.Themed("MatButton.Ghost");
-                ToolTip.SetTip(button, color.Name);
-                AutomationProperties.SetName(button, color.Name);
-                var index = color.Index;
-                button.Click += (_, _) => SelectedIndex = index;
-                _swatches.Add((button, ring, dot, check));
-                Children.Add(button);
-            }
-
-            ActualThemeVariantChanged += (_, _) => Paint();
-            Paint();
-        }
-
-        public int SelectedIndex
-        {
-            get => _selectedIndex;
-            set
-            {
-                _selectedIndex = Math.Clamp(value, 0, _swatches.Count - 1);
-                Paint();
-            }
-        }
-
-        private void Paint()
-        {
-            var dark = ActualThemeVariant == ThemeVariant.Dark;
-            for (var index = 0; index < _swatches.Count; index++)
-            {
-                var (button, ring, dot, check) = _swatches[index];
-                var chosen = index == _selectedIndex;
-                dot.Fill = DataColors.Brush(index, dark);
-                check.Foreground = DataColors.LabelOnFill(dark);
-                check.IsVisible = ring.IsVisible = chosen;
-                AutomationProperties.SetItemStatus(button, chosen ? "gewählt" : "");
-            }
-        }
     }
 }

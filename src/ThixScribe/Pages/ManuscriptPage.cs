@@ -597,8 +597,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
     private static Control SceneCard(Scene scene)
     {
-        var dot = new Avalonia.Controls.Shapes.Ellipse { Width = 10, Height = 10, VerticalAlignment = VerticalAlignment.Center };
-        dot.Use(Avalonia.Controls.Shapes.Shape.FillProperty, Texts.ColorOf(scene.Status));
+        var dot = new StatusDot(scene.Status, 10);
         var title = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { dot, new TextBlock { Text = scene.Title, FontWeight = FontWeight.SemiBold } } };
         title.Children.Add(new Border { Child = new TextBlock { Text = Texts.StatusOf(scene.Status) } }.Themed("MatBadge.Soft"));
         if (scene.PlotLine.Length > 0)
@@ -923,9 +922,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
     private static Control SceneHeader(Scene scene, int hits)
     {
-        var dot = new Avalonia.Controls.Shapes.Ellipse { Width = 8, Height = 8, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(0, 0, 8, 0) };
-        dot.Use(Avalonia.Controls.Shapes.Shape.FillProperty, Texts.ColorOf(scene.Status));
-        ToolTip.SetTip(dot, Texts.StatusOf(scene.Status));
+        var dot = new StatusDot(scene.Status) { Margin = new Thickness(0, 0, 8, 0) };
         var title = new TextBlock { Text = scene.Title, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
         var right = new TextBlock
         {

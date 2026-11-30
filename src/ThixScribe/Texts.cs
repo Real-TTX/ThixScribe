@@ -23,15 +23,6 @@ internal static class Texts
         _ => "Fertig",
     };
 
-    /// <summary>The state colour of a scene status (a MatDesktop resource): idea faint, draft warning, revised accent, final success.</summary>
-    public static string ColorOf(SceneStatus status) => status switch
-    {
-        SceneStatus.Idea => "Mat.TextFaint",
-        SceneStatus.Draft => "Mat.Warning",
-        SceneStatus.Revised => "Mat.Accent",
-        _ => "Mat.Success",
-    };
-
     /// <summary>Genres offered in the project form (free text is allowed too).</summary>
     public static IReadOnlyList<string> Genres { get; } =
     [
