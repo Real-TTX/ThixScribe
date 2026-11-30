@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ThixScribe.Core/ThixScribe.Core.csproj" />
+    <Project Path="src/ThixScribe/ThixScribe.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ThixScribe.Tests/ThixScribe.Tests.csproj" />
+  </Folder>
+</Solution>

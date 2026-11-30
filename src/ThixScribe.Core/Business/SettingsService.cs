@@ -1,0 +1,112 @@
+using ThixScribe.Core.Infrastructure;
+using ThixScribe.Core.Models;
+
+namespace ThixScribe.Core.Business;
+
+/// <summary>
+/// Reading and changing the settings of this computer. Every change is checked here (values, policy) before it is
+/// saved; the UI only offers. <see cref="Changed"/> tells the app (theme, editor, reminder) what is new.
+/// </summary>
+public static class SettingsService
+{
+    /// <summary>Raised after every saved change (any thread).</summary>
+    public static event EventHandler<AppSettings>? Changed;
+
+    public static AppSettings Get() => SettingsStore.Read();
+
+    /// <summary>Changes general settings (not the cloud connection: <see cref="SyncService"/>).</summary>
+    public static AppSettings Update(Func<AppSettings, AppSettings> change)
+    {
+        AccessPolicy.EnsureConfigurationEditable();
+        var current = SettingsStore.Read();
+        var next = change(current) with { Cloud = current.Cloud, LastBackup = current.LastBackup };
+        Validate(next);
+        return Save(_ => next);
+    }
+
+    /// <summary>Things the app remembers by itself (window, panels, the open project and scene, the last backup): no configuration lock.</summary>
+    public static AppSettings Remember(Func<AppSettings, AppSettings> change)
+    {
+        var current = SettingsStore.Read();
+        var next = change(current);
+        return Save(_ => current with
+        {
+            WindowWidth = Math.Clamp(next.WindowWidth, 720, 4000),
+            WindowHeight = Math.Clamp(next.WindowHeight, 480, 3000),
+            NavigatorWidth = Math.Clamp(next.NavigatorWidth, 200, 600),
+            IsInspectorShown = next.IsInspectorShown,
+            IsSidebarCollapsed = next.IsSidebarCollapsed,
+            LastProjectId = next.LastProjectId,
+            LastSceneByProject = next.LastSceneByProject,
+            SampleOffered = next.SampleOffered,
+            LastBackup = next.LastBackup,
+        });
+    }
+
+    /// <summary>Remembers the scene that is open in a project (opened again with the project).</summary>
+    public static void RememberScene(Guid projectId, Guid sceneId) => Remember(settings =>
+    {
+        var scenes = new Dictionary<Guid, Guid>(settings.LastSceneByProject) { [projectId] = sceneId };
+        return settings with { LastProjectId = projectId, LastSceneByProject = scenes };
+    });
+
+    /// <summary>The cloud part (only <see cref="SyncService"/>).</summary>
+    internal static AppSettings UpdateCloud(Func<CloudSettings, CloudSettings> change) =>
+        Save(settings => settings with { Cloud = change(settings.Cloud) });
+
+    private static AppSettings Save(Func<AppSettings, AppSettings> change)
+    {
+        var saved = SettingsStore.Update(change);
+        Changed?.Invoke(null, saved);
+        return saved;
+    }
+
+    private static void Validate(AppSettings settings)
+    {
+        if (!Enum.IsDefined(settings.Theme) || !Enum.IsDefined(settings.EditorFont) || !Enum.IsDefined(settings.Backup))
+        {
+            throw new BusinessException("Diese Auswahl gibt es nicht.");
+        }
+
+        if (!AppSettings.FontSizeChoices.Contains(settings.EditorFontSize))
+        {
+            throw new BusinessException("Diese Schriftgröße gibt es nicht.", nameof(AppSettings.EditorFontSize));
+        }
+
+        if (!AppSettings.LineSpacingChoices.Contains(settings.LineSpacing))
+        {
+            throw new BusinessException("Diesen Zeilenabstand gibt es nicht.", nameof(AppSettings.LineSpacing));
+        }
+
+        if (!AppSettings.TextWidthChoices.Contains(settings.TextWidth))
+        {
+            throw new BusinessException("Diese Textbreite gibt es nicht.", nameof(AppSettings.TextWidth));
+        }
+
+        if (!AppSettings.KeepBackupChoices.Contains(settings.KeepBackups))
+        {
+            throw new BusinessException("Diese Anzahl gibt es nicht.", nameof(AppSettings.KeepBackups));
+        }
+
+        if (settings.DefaultDailyGoal is < 0 or > ProjectService.MaxDailyGoal)
+        {
+            throw new BusinessException($"Das Tagesziel muss zwischen 0 und {ProjectService.MaxDailyGoal:N0} Wörtern liegen.", nameof(AppSettings.DefaultDailyGoal));
+        }
+
+        if (settings.ReminderMinutes is < 0 or >= 24 * 60)
+        {
+            throw new BusinessException("Bitte eine Uhrzeit zwischen 00:00 und 23:59 wählen.", nameof(AppSettings.ReminderMinutes));
+        }
+
+        if (settings.BackupFolder.Length > 0 && !Path.IsPathFullyQualified(settings.BackupFolder))
+        {
+            throw new BusinessException("Bitte einen vollständigen Ordner wählen.", nameof(AppSettings.BackupFolder));
+        }
+
+        var known = Enum.GetNames<FindingKind>().ToHashSet();
+        if (settings.MarkedFindings.Any(name => !known.Contains(name)))
+        {
+            throw new BusinessException("Diese Art von Hinweis gibt es nicht.", nameof(AppSettings.MarkedFindings));
+        }
+    }
+}
