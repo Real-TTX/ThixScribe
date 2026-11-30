@@ -7,5 +7,20 @@
     The look is MatDesktop's (MatDesktop/, copied from MatDesign): App.Initialize installs its theme with ThixScribe's accent
     (Fluent in the colours of the tokens, a brush per token in light and dark, the control themes of the flat look, the
     icons of the sprite, the lists and choices; every window takes the app's icon from it).
+    The navigator of the manuscript (a TreeView, which MatDesktop does not style) marks its choice softly in the accent, like MatDesktop's lists.
   -->
+  <Application.Styles>
+    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
+    </Style>
+    <Style Selector="TreeViewItem:selected:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource Mat.AccentSoftStrong}" />
+    </Style>
+    <Style Selector="TreeViewItem:selected /template/ ContentPresenter#PART_HeaderPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource Mat.Text}" />
+    </Style>
+    <Style Selector="TreeViewItem /template/ Border#PART_LayoutRoot">
+      <Setter Property="CornerRadius" Value="{DynamicResource Mat.RadiusSm}" />
+    </Style>
+  </Application.Styles>
 </Application>
