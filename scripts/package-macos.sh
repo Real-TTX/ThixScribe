@@ -6,8 +6,8 @@
 #
 # Runs on macOS (iconutil, codesign, ditto, hdiutil). The app has a window and a Dock icon and keeps a menu bar icon.
 # Without an Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once
-# (right click > Öffnen, or System Settings > Privacy & Security). Analysing protected folders (Desktop, Documents,
-# Downloads, other volumes) asks for access once; "Festplattenvollzugriff" lets ThixScribe read everything.
+# (right click > Öffnen, or System Settings > Privacy & Security). The automatic backups go to Documents/ThixScribe/Sicherungen:
+# macOS asks for access to Documents once (NSDocumentsFolderUsageDescription).
 set -eu
 
 publish="$1"
@@ -65,21 +65,17 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <key>LSMinimumSystemVersion</key>
   <string>13.0</string>
   <key>LSApplicationCategoryType</key>
-  <string>public.app-category.utilities</string>
+  <string>public.app-category.productivity</string>
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>CFBundleDevelopmentRegion</key>
   <string>de</string>
-  <key>NSDesktopFolderUsageDescription</key>
-  <string>ThixScribe zeigt, wie viel Platz die Dateien auf deinem Schreibtisch belegen.</string>
   <key>NSDocumentsFolderUsageDescription</key>
-  <string>ThixScribe zeigt, wie viel Platz deine Dokumente belegen.</string>
+  <string>ThixScribe sichert deine Projekte in „Dokumente/ThixScribe/Sicherungen“.</string>
+  <key>NSDesktopFolderUsageDescription</key>
+  <string>ThixScribe speichert Exporte und Projektdateien dort, wo du sie hinlegst – auch auf dem Schreibtisch.</string>
   <key>NSDownloadsFolderUsageDescription</key>
-  <string>ThixScribe zeigt, wie viel Platz deine Downloads belegen.</string>
-  <key>NSRemovableVolumesUsageDescription</key>
-  <string>ThixScribe analysiert auf Wunsch auch externe Laufwerke.</string>
-  <key>NSNetworkVolumesUsageDescription</key>
-  <string>ThixScribe analysiert auf Wunsch Netzwerkfreigaben (SMB).</string>
+  <string>ThixScribe speichert Exporte und Projektdateien dort, wo du sie hinlegst – auch in Downloads.</string>
 </dict>
 </plist>
 PLIST
