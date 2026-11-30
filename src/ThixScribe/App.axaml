@@ -10,6 +10,8 @@
     The navigator of the manuscript (a TreeView, which MatDesktop does not style) marks its choice softly in the accent, like MatDesktop's lists.
   -->
   <Application.Styles>
+    <!-- The editor of the manuscript (AvaloniaEdit): the template of its text area and its search panel (resolved at compile time: safe to trim). -->
+    <StyleInclude Source="avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml" />
     <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
       <Setter Property="Background" Value="{DynamicResource Mat.AccentSoft}" />
     </Style>

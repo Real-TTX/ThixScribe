@@ -46,12 +46,6 @@ public partial class App : Application
         MatText.Language = "de";
         // the icon of every window (MatWindow.DefaultIcon): the main window, the dialogs, the setup
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
-
-        // The editor of the manuscript (AvaloniaEdit) brings the template of its text area and of its search panel.
-        Styles.Add(new Avalonia.Markup.Xaml.Styling.StyleInclude(new Uri("avares://ThixScribe/App.axaml"))
-        {
-            Source = new Uri("avares://AvaloniaEdit/Themes/Fluent/AvaloniaEdit.xaml"),
-        });
     }
 
     public override void OnFrameworkInitializationCompleted()

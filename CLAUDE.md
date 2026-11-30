@@ -24,8 +24,9 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
 - `dotnet test tests/ThixScribe.Tests` – the business layer on its own data folder (`CoreTests`: projects and templates, the manuscript,
   conflict copies, search and replace, the world, timeline, board, goals, style analysis, every export, project files, backups, reminder,
   settings), the sync of two computers against `FakeCloud` (MatCloud's general sync in memory, `SyncTests`: a whole project, a scene written
-  on both at once, writing days, the sign-in), the pages rendered headless (`UiTests`, `OrganizerPageTests`, … : keys, forms, focus mode,
-  snapshot, version, tray, colours, the copies) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
+  on both at once, writing days, the sign-in), the pages rendered headless (`UiTests`: keys, forms, focus mode,
+  snapshot, version, tray, colours, the copies; `ManuscriptPageTests`, `OrganizerPageTests`, `TimelinePageTests`, `BoardPageTests`,
+  `AnalysisAndGoalsPageTests`) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
   screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`).
 - **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural size)
   from `SampleProjects` ("Der Leuchtturm von Kerrin") with pinned clock 30.11.2026 14:32, version 1.0.0, computer ANNA-PC: `setup-*`,
@@ -74,11 +75,14 @@ src/ThixScribe          (Avalonia app)
                        every IProjectPage which one, focus mode (full screen, only the text), saves the text before it hides or ends
   Pages/               ProjectsPage + ProjectForm (list with toolbar and actions; tabs Allgemein | Beschreibung | Ziele | Vorlage), ManuscriptPage
                        (navigator, ScriptEditor, format bar, status bar, SceneInspector, chapter overview as cards, replace in the whole manuscript),
-                       OrganizerPage + ElementForm (tabs from ElementFields), TimelinePage, BoardPage, AnalysisPage, GoalsPage, ExportPage,
+                       OrganizerPage + ElementForm (tabs from ElementFields + Szenen), TimelinePage + TimelineEventForm (tabs Zeitstrahl | Liste;
+                       form Allgemein | Beteiligte | Szenen), BoardPage (toolbar, swatches, zoom), AnalysisPage (scope, tiles; tabs Hinweise | Kapitel |
+                       Häufige Wörter | Beim Schreiben markieren), GoalsPage (tiles, 30 days, chapters, scenes by status), ExportPage,
                        SettingsPage (Allgemein | Schreiben | Sicherung | Cloud | Updates | Erweitert), AboutPage
-  Controls/            ScriptEditor (AvaloniaEdit: emphasis, names, findings, typewriter scrolling, search), SceneInspector, ElementAvatar,
-                       PaletteSwatches, DataColors (brushes of the data palette), ActionBar, IconLabel, InfoBar, FormErrors (+ the controls of the
-                       timeline, the board and the charts)
+  Controls/            ScriptEditor (AvaloniaEdit: emphasis, names, findings, typewriter scrolling, search), SceneInspector, StatusDot (the status
+                       ramp), ElementAvatar, PaletteSwatches, TimelineView (axis, lanes per plot line, chips, zoom), BoardCanvas (cards, lines, in-place
+                       editing, connecting, tiles for pan and zoom), BarChart, BarList, SegmentedBar, StatTile, TilePanel, ChartPaint (theme brushes,
+                       the ordinal ramp), DataColors (brushes of the data palette), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/ Setup/ Dialogs/  TrayIcon (write on, the projects, new project, back up now, sync), ThixScribeSetup, ConfirmDialog, ProblemReportDialog
   Texts                the German words of the model values (statuses, genres)
 tests/ThixScribe.Tests  CoreTests, SyncTests, UiTests, the page tests, PlatformTests; FakeCloud = MatCloud's general sync in memory
