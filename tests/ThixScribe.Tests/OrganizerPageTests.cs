@@ -308,15 +308,8 @@ public sealed class OrganizerPageTests
         ElementService.SetPicture(SampleProjects.MaraId, png);
         var window = OpenSample();
         var page = window.OrganizerPage;
-        var row = Rows(page).Single(candidate => candidate.Element.Id == SampleProjects.MaraId);
-        page.List.ScrollIntoView(row);
-        Settle(window);
-        var avatar = Descendants<ElementAvatar>(page.List.ContainerFromItem(row)!).Single();
-        Assert.True(avatar.HasPicture);
-        var lene = Rows(page).Single(candidate => candidate.Element.Id == SampleProjects.LeneId);
-        page.List.ScrollIntoView(lene);
-        Settle(window);
-        var initials = Descendants<ElementAvatar>(page.List.ContainerFromItem(lene)!).Single();
+        Assert.True(AvatarOf(window, page, SampleProjects.MaraId).HasPicture);
+        var initials = AvatarOf(window, page, SampleProjects.LeneId);
         Assert.False(initials.HasPicture);
         Assert.Equal("LB", initials.Initials);
 
@@ -454,5 +447,35 @@ public sealed class OrganizerPageTests
 
         Directory.CreateDirectory(ShotFolder);
         frame.Save(Path.Combine(ShotFolder, $"{name}.png"));
+    }
+
+    /// <summary>The avatar in the row of an element, once the list has settled (the counts of the scenes refresh the rows in the background).</summary>
+    private static ElementAvatar AvatarOf(Window window, OrganizerPage page, Guid elementId)
+    {
+        for (var round = 0; round < 50; round++)
+        {
+            Settle(window);
+            var row = Rows(page).SingleOrDefault(candidate => candidate.Element.Id == elementId);
+            if (row is null)
+            {
+                continue;
+            }
+
+            page.List.ScrollIntoView(row);
+            Settle(window);
+            try
+            {
+                if (page.List.ContainerFromItem(row) is { } container && Descendants<ElementAvatar>(container).SingleOrDefault() is { } avatar)
+                {
+                    return avatar;
+                }
+            }
+            catch (NullReferenceException)
+            {
+                // the row was being rebuilt (the counts came in): the next round sees the new one
+            }
+        }
+
+        throw new InvalidOperationException("The row of the element was not shown.");
     }
 }
