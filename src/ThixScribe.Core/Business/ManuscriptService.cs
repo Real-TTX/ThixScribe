@@ -362,11 +362,20 @@ public static class ManuscriptService
     }
 
     /// <summary>The scenes an element appears in: as point of view, among the characters, as the place – or by name in the text.</summary>
-    public static List<(Scene Scene, int Mentions)> ScenesOf(StoryElement element)
+    public static List<(Scene Scene, int Mentions)> ScenesOf(StoryElement element) => ScenesOf(element, ScenesInOrder(element.ProjectId));
+
+    /// <summary>The scenes of many elements of one project at once (the manuscript is read once, not once per element).</summary>
+    public static Dictionary<Guid, List<(Scene Scene, int Mentions)>> ScenesOf(IReadOnlyCollection<StoryElement> elements)
+    {
+        var scenesByProject = elements.Select(element => element.ProjectId).Distinct().ToDictionary(id => id, ScenesInOrder);
+        return elements.ToDictionary(element => element.Id, element => ScenesOf(element, scenesByProject[element.ProjectId]));
+    }
+
+    private static List<(Scene Scene, int Mentions)> ScenesOf(StoryElement element, IReadOnlyList<Scene> scenes)
     {
         var names = NamesOf(element);
         var result = new List<(Scene, int)>();
-        foreach (var scene in ScenesInOrder(element.ProjectId))
+        foreach (var scene in scenes)
         {
             var mentions = names.Count == 0 ? 0 : names.Sum(name => CountName(scene.Text, name));
             var linked = scene.PovId == element.Id || scene.PlaceId == element.Id || scene.CharacterIds.Contains(element.Id);

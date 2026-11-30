@@ -227,7 +227,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         Dictionary<Guid, SceneStats> stats;
         try
         {
-            stats = await Task.Run(() => elements.ToDictionary(element => element.Id, element => SceneStats.Of(ManuscriptService.ScenesOf(element))));
+            stats = await Task.Run(() => ManuscriptService.ScenesOf(elements).ToDictionary(entry => entry.Key, entry => SceneStats.Of(entry.Value)));
         }
         catch (Exception exception)
         {
