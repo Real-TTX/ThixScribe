@@ -4,113 +4,116 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixScribe is
 
-Disk usage analysis for **Windows and macOS** (desktop app with a window, tray / menu bar icon), like WinDirStat and Synology's
-storage analyzer: an **interactive map** (squarified treemap) of what fills a drive, a folder or an **SMB share**; files and folders
-open, show in Explorer/Finder and delete right there (local: trash; share: for good). **Sources** and **analyses** are kept; every
-new analysis is compared with an earlier one (what grew, shrank, came, went). **MatCloud** (the cloud of all Thix apps, sibling
-repository `../MatCloud`, app id `space`, the **general sync**, no module of its own) keeps sources and analyses the same on every
-device. UI language German; code, comments and identifiers English.
+Writing software for authors on **Windows and macOS** (desktop app with a window and a tray / menu bar icon), in the spirit of the big
+German author programs but our own: **projects** (books) with a **manuscript** of chapters and scenes, the **world** (characters, places,
+items, groups, research notes), a **timeline** on plot lines, a **think board**, a **style analysis** (repetitions, filler words, long
+sentences, passive voice, stock phrases, readability …), **goals** with statistics, the **export** (Word, PDF as Normseite or book page,
+EPUB, Markdown, text, HTML), project files and automatic **backups**. **MatCloud** (the cloud of all Thix apps, sibling repository
+`../MatCloud`, app id `scribe`, the **general sync**, no module of its own) keeps every project the same on every device. UI language German;
+code, comments and identifiers English.
 
-Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign: Fluent in the colours of
-the tokens, title bar, menu, tray, setup window), SQLite (Microsoft.Data.Sqlite). The cloud speaks the copied contract of MatCloud
-(`src/ThixScribe.Core/MatCloud/`). The app follows MatDesign's rules DESK, TRAY and SETUP. The scaffolding (setup, updates,
-autostart, tray, self test, snapshots, CI) comes from ThixClip.
+Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign: Fluent in the colours of the
+tokens, title bar, menu, tray, setup window), **AvaloniaEdit 11.4** (the editor of a scene), SQLite (Microsoft.Data.Sqlite), SkiaSharp (the
+PDF export). The cloud speaks the copied contract of MatCloud (`src/ThixScribe.Core/MatCloud/`). The app follows MatDesign's rules DESK,
+TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, snapshots, CI) comes from ThixSpace / ThixClip.
 
 ## Build / run / test
 
 - `dotnet build ThixScribe.slnx` – expected: 0 warnings, 0 errors. On Windows the projects target `net10.0-windows10.0.19041.0`,
   elsewhere `net10.0` (`DesktopTargetFramework` in `Directory.Build.props`).
-- `dotnet test tests/ThixScribe.Tests` – business layer on real folders inside the test's own data folder (`SpaceTests`: scanner,
-  stored trees, comparison, treemap, sources with every check, deleting, keep rule, share addresses), the sync of two computers
-  against `FakeCloud` (MatCloud's general sync in memory, `SyncTests`) and the **UI rendered headless** (`UiTests`: map/list
-  selection, zoom, analyse + delete, the source form, every page light/dark, snapshot, version, tray; `THIXSCRIBE_SCREENSHOTS=<folder>`
-  keeps screenshots). Tests never touch real sources, the Keychain, the registry or LaunchAgents, and the system never opens,
-  shows or trashes a file (`FileSystemActions.ForTests`, `TestData`).
-- **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural
-  size) from `SampleSpace` (Anna's C: three times, a NAS share, a MacBook of another device) with pinned clock 12.11.2026 14:32,
-  version 1.0.0, computer ANNA-PC: `setup-*`, `main-{map,map-changes,sources,source,analyses,settings,cloud,cloud-code,about,folded}`,
-  `toast`, `tray-icon-{windows,macos}[-scanning]`. ThixLauncher's store shows `main-map`, `main-sources`, `main-analyses` from here.
-  A new page: add it to `Snapshot.cs` (and `FileNames`).
-- `ThixScribe.exe --self-test <report>` checks the published (trimmed) program: JSON, SQLite, a real scan of a temporary folder,
-  comparison, treemap, token store, COM shortcut, every window. CI runs it after every Windows publish.
-- **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again
-  with `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
+- `dotnet test tests/ThixScribe.Tests` – the business layer on its own data folder (`CoreTests`: projects and templates, the manuscript,
+  conflict copies, search and replace, the world, timeline, board, goals, style analysis, every export, project files, backups, reminder,
+  settings), the sync of two computers against `FakeCloud` (MatCloud's general sync in memory, `SyncTests`: a whole project, a scene written
+  on both at once, writing days, the sign-in), the pages rendered headless (`UiTests`, `OrganizerPageTests`, … : keys, forms, focus mode,
+  snapshot, version, tray, colours, the copies) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
+  screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`).
+- **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural size)
+  from `SampleProjects` ("Der Leuchtturm von Kerrin") with pinned clock 30.11.2026 14:32, version 1.0.0, computer ANNA-PC: `setup-*`,
+  `main-{projects,project,manuscript,focus,organizer,element,timeline,board,analysis,goals,export,settings,writing,cloud,cloud-code,about,folded}`,
+  `toast`, `tray-icon-{windows,macos}`. A new page: add it to `Snapshot.cs` (and `FileNames`) – and look at the pictures.
+- `ThixScribe.exe --self-test <report>` checks the published (trimmed) program: JSON, SQLite, projects and manuscript, the style analysis,
+  every export (also the PDF through Skia), the project file, the token store, COM shortcut, every window. CI runs it after every Windows publish.
+- **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
+  `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
 - **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.2.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixScribe/Assets`.
-- `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data. Windows screenshots of the real window need a real screen
-  (a disconnected RDP session has 640x480; the map keeps a minimum height of 280 px).
-- `scripts/package-macos.sh` builds `ThixScribe.app` (Dock icon, folder usage descriptions, ad-hoc signature), the update zip and the dmg.
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixScribe/Assets`
+  (see branding/README.md). The logo is also in MatCloud (`src/MatCloud/wwwroot/img/apps/thixscribe*`).
+- `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data (its backups go into `<folder>/Sicherungen`).
+- `scripts/package-macos.sh` builds `ThixScribe.app` (Dock icon, Documents usage description for the backups, ad-hoc signature), the update
+  zip and the dmg.
 
 ## Map
 
 ```
 src/ThixScribe.Core     (no UI) models, business layer (static classes), infrastructure, native code
-  MatCloud/            COPY of MatCloud's contract 1.6.0 (CloudApps.Space, the general sync SyncContract, MatCloudClient, sign-in DTOs, CloudHandoff)
-  Models/              ScanSource (Local | Smb, DeviceName of a local source, HasPassword), Analysis (numbers of one scan), ScanNode (the tree:
-                       Folder | File | Rest = sum of small things; Size, FileCount, FolderCount, children largest first, FullPath, RelativeKey),
-                       FileCategories (kinds by extension + the DATA palette of the map, light/dark, and the diverging change colours),
-                       AppSettings (+ CloudSettings), BusinessException
-  Business/            SourceService (CRUD + every check: name, path exists here, share address, duplicates, policy DisableShares; a local
-                       source scans only on its computer; share passwords protected via TokenStore, never synced; OfferDrivesOnce at first start),
-                       ScanService (one scan at a time: connect share -> DiskScanner -> AnalysisService.Add; progress, cancel; volume size/free),
-                       AnalysisService (list, LoadTree: whole tree in memory for the newest scan of this computer, stored trees pruned to
-                       300 000 nodes, cloud trees to 20 000; Previous, Compare, Delete, keep rule), TreeComparison (change per node by
-                       path key; Unknown where the earlier tree kept only a sum; TopChanges incl. removed), TreeTools (Prune, Search,
-                       LargestFiles, Totals), TreemapLayout (squarified, folders keep a margin, MinimumTileSize 3 px, MaximumTiles, HitTest),
-                       FileActionService (Open, Reveal, Delete: real thing, inside the root, not the root, policy DisableDelete; trash locally,
-                       for good on a share; takes the node out of the tree), AutoScanService (hourly: sources due by AutoScan), SyncService
-                       (sign-in in the browser / password / ThixLauncher handoff; loop push -> pull -> long poll), SpaceSyncItems (collections
-                       "sources" and "analyses" as JSON; analysis tree Brotli+Base64 pruned until it fits SyncContract.MaxDataLength),
-                       SampleSpace (sample data, temp folders only), SettingsService, AccessPolicy, AutostartService, InstallService,
-                       InstallerOptions, UpdateService (the restart after an update says "--tray"; asked for in the window or with the
-                       window open, a marker "show-window-after-update" in the update folder brings the window back once), MacAppBundle
-  Infrastructure/      DiskScanner (FileSystemEnumerable, parallel first levels, no links/junctions, online-only files count 0, skipped folders),
-                       TreeCodec (binary + Brotli), SpaceStore (SQLite space.db: Source, Analysis, AnalysisTree; tombstones for the cloud),
-                       SettingsStore, TokenStore (DPAPI / Keychain), CloudClient, AppPaths, AppInfo, AppClock, Log, ProblemReports
-  Platform/            NetworkShares (parse \\server\share / smb://; Windows WNetAddConnection2; macOS mount_smbfs or Finder), FileSystemActions
-                       (open, reveal, SHFileOperation recycle bin / NSFileManager trash), WindowActivation, Windows/ShellLink, Mac/ObjC, Mac/MacTrash
+  MatCloud/            COPY of MatCloud's contract 1.10.0 (CloudApps.Scribe, the general sync SyncContract, MatCloudClient, sign-in DTOs, CloudHandoff)
+  Models/              ScribeEntity (Id, ProjectId, CreateDate, UpdateDate, SyncState – the base of every row), Project (+ ProjectStatus, ProjectInput),
+                       Manuscript (Chapter, Scene, SceneStatus, SceneDetails, SceneSaveResult), StoryElement (ElementKind, ElementInput, ElementFields:
+                       which fields a kind has on which tab), Planning (TimelineEvent, BoardCard, BoardLink, WritingDay), DataPalette (the eight data
+                       colours), AppSettings (+ CloudSettings), BusinessException
+  Business/            AccessGuard (every permission check: project exists, archived = read-only, rows only of their own project), ProjectService
+                       (+ ProjectTemplates: empty, three acts, hero's journey, seven points, short story), ManuscriptService (outline, chapters and scenes:
+                       add, move, split, delete; SaveText with conflict copy when the stored text is not the editor's base; search and replace;
+                       ScenesOf / NamesOf an element), ElementService, TimelineService, BoardService, GoalService (WritingDay per device and day,
+                       Today, Days, Streak, Progress), TextStatistics (words, sentences, light Markdown: *kursiv*, **fett**, "* * *"), StyleAnalyzer
+                       (findings + numbers, Flesch-Amstad readability), Export/ (ManuscriptDocument, DocxWriter, PdfWriter (Skia), EpubWriter,
+                       TextWriters, ExportService), BackupService (.thixscribe project files, import as a copy, automatic backups, keep rule),
+                       RoutineService (each minute: due backup, the daily-goal reminder), SampleProjects, DataEvents (one event for every change,
+                       local or from the cloud), SyncService (sign-in in the browser / password / ThixLauncher handoff; loop pull -> push -> long
+                       poll), ScribeSyncItems (one collection per kind, data = the record's JSON; a scene changed here and elsewhere keeps both
+                       texts), SettingsService, AccessPolicy, AutostartService, InstallService, InstallerOptions, UpdateService, MacAppBundle
+  Infrastructure/      ScribeStore (SQLite scribe.db: one table per EntityKind, all of one shape – SyncId, ProjectSyncId, ParentSyncId, Name, SortOrder,
+                       Data = JSON, ClientUpdateDate, SyncState + the audit columns; tombstones for the cloud), SettingsStore, TokenStore (DPAPI /
+                       Keychain), CloudClient, AppPaths, AppInfo, AppClock (Stamp: whole milliseconds), Log, ProblemReports
+  Platform/            FileSystemActions, WindowActivation, Windows/ShellLink, Mac/ObjC, Mac/MacTrash
 src/ThixScribe          (Avalonia app)
-  App / Program        start-up, setup mode, single instance, tray, sync, automatic analyses, notifications (TRAY-04)
-  MainWindow           MatTitleBar (a running analysis in the middle), MatNav: Karte, Quellen, Analysen, Einstellungen; foot: cloud state, version = About
-  Pages/               MapPage (toolbar: source, analysis, comparison, search, kind, colouring; numbers as tiles; tabs Ordner | Größte Dateien |
-                       Veränderungen | Dateitypen; the map with path and legend; actions Öffnen, Im Explorer zeigen, Pfad kopieren, Hineinzoomen …
-                       Löschen; progress card while scanning), SourcesPage + SourceForm (list with toolbar and actions; form with tabs Allgemein |
-                       Analysen, share fields only for a share; Speichern, Zurück … Löschen), AnalysesPage, SettingsPage (Allgemein | Analyse |
-                       Cloud | Updates | Erweitert), AboutPage
-  Controls/            TreemapView (draws the tiles once into a bitmap, overlay for hover/selection, events NodeSelected / NodeActivated /
-                       MenuRequested / HoverChanged), NodeList (virtualised list of nodes in columns, tree mode), DataColors (brushes of the
-                       data palette), ActionBar, IconLabel, InfoBar, FormErrors
-  Tray/ Setup/ Dialogs/  TrayIcon (analyse a source, cancel, sync), ThixScribeSetup, ConfirmDialog, ProblemReportDialog
-tests/ThixScribe.Tests  SpaceTests, SyncTests, UiTests, PlatformTests; FakeCloud = MatCloud's general sync in memory
+  App / Program        start-up, setup mode, single instance, tray, sync, routine (backup, reminder), notifications (TRAY-04), the sample project at
+                       the very first start, AvaloniaEdit's styles, the soft selection of the TreeView (App.axaml)
+  MainWindow           MatTitleBar (the open project with its words and today's words in the middle), MatNav: Projekte, Manuskript, Figuren & Welt,
+                       Zeitstrahl, Denkbrett, Analyse, Ziele, Exportieren, Einstellungen; foot: cloud state, version = About. Opens a project, tells
+                       every IProjectPage which one, focus mode (full screen, only the text), saves the text before it hides or ends
+  Pages/               ProjectsPage + ProjectForm (list with toolbar and actions; tabs Allgemein | Beschreibung | Ziele | Vorlage), ManuscriptPage
+                       (navigator, ScriptEditor, format bar, status bar, SceneInspector, chapter overview as cards, replace in the whole manuscript),
+                       OrganizerPage + ElementForm (tabs from ElementFields), TimelinePage, BoardPage, AnalysisPage, GoalsPage, ExportPage,
+                       SettingsPage (Allgemein | Schreiben | Sicherung | Cloud | Updates | Erweitert), AboutPage
+  Controls/            ScriptEditor (AvaloniaEdit: emphasis, names, findings, typewriter scrolling, search), SceneInspector, ElementAvatar,
+                       PaletteSwatches, DataColors (brushes of the data palette), ActionBar, IconLabel, InfoBar, FormErrors (+ the controls of the
+                       timeline, the board and the charts)
+  Tray/ Setup/ Dialogs/  TrayIcon (write on, the projects, new project, back up now, sync), ThixScribeSetup, ConfirmDialog, ProblemReportDialog
+  Texts                the German words of the model values (statuses, genres)
+tests/ThixScribe.Tests  CoreTests, SyncTests, UiTests, the page tests, PlatformTests; FakeCloud = MatCloud's general sync in memory
 ```
 
 ## Conventions
 
-- **Microsoft C# coding conventions**, file-scoped namespaces, `_camelCase` fields, human-readable names, early returns.
-- **Business layer = static classes.** UI never touches SpaceStore, files, registry or HTTP; validation **and permission checks**
-  (AccessPolicy, "is this inside the analysed root", "can this computer scan that source") live in the business layer. Errors are
-  `BusinessException(message, field)`; forms show them at the `MatFormField` whose `FormErrors.Field` is that field.
+- **Microsoft C# coding conventions**, file-scoped namespaces, `_camelCase` fields, human-readable names, early returns, little nesting.
+- **Business layer = static classes.** UI never touches ScribeStore, files, registry or HTTP; validation **and permission checks**
+  (AccessGuard, AccessPolicy) live in the business layer. Errors are `BusinessException(message, field)`; forms show them at the
+  `MatFormField` whose `FormErrors.Field` is that field.
 - **Relational rules** (SQLite): PascalCase tables/columns, key `Id` (64 bit), `CreateDate`, `CreateUserId`, `UpdateDate`, `UpdateUserId`,
   `UpdateState` (0 deleted, 1 created, 2 updated); `SyncId` is the GUID in the cloud; tombstones until the cloud has them.
-- **Sync rules:** general sync of MatCloud, app `space`; last writer wins by UpdatedAt; an analysis never changes; deleting a source
-  deletes its analyses everywhere; passwords never leave the computer; never log paths of files, passwords or tokens.
-- **UI rules:** toolbar above lists (search, filter, sort), actions below, left-aligned, positive to negative, delete with a gap; tabs
-  for areas of one item; hide what does not apply (share fields); cards keep their distance; About from the version bottom left.
+- **Sync rules:** general sync of MatCloud, app `scribe`; one collection per kind; last writer wins by UpdatedAt – except the text of a scene:
+  changed here (Pending) and elsewhere, the other version keeps the scene and this text becomes "Titel (Konflikt Gerät)" beside it (the sync
+  pulls before it pushes); the editor never overwrites a text changed meanwhile (SaveText compares with its base text). Writing days have one
+  row per device (ids by hash). Deleting a project deletes everything in it everywhere. Never log texts, titles, names or tokens.
+- **UI rules:** toolbar above lists (search, filter, sort), actions below, left-aligned, positive to negative, delete with a gap; a list page and
+  one create/update page with delete; tabs for areas of one item; hide what does not apply (fields of another kind, the time of an event without
+  time, the page layout for EPUB); cards keep their distance; About from the version bottom left; no command palette.
   **Chrome colours only from MatDesktop's theme** (`Mat.*` resources, `Themed(...)`); the one value ThixScribe gives is its accent
-  `#0E8074`. The **data colours of the map** are the validated categorical palette in `FileCategories` (Core) – eight hues in a
-  fixed order + neutral "Sonstige", a diverging blue ↔ grey ↔ red for changes; identity never by colour alone (legend, tooltip,
-  list). `UiTests.No_window_writes_a_colour_of_its_own` holds the UI project to it.
-- **Platforms:** one code base; differences behind `OperatingSystem.IsWindows()/IsMacOS()`. macOS cannot be checked from Windows:
-  CI builds and tests it, the owner tries it on a Mac (SMB mounting, trash, folder permissions).
+  `#9A5B13`. The **data colours** (cards, events, elements) are the validated palette in `DataPalette` (Core) through `DataColors`; identity
+  never by colour alone. `UiTests.No_window_writes_a_colour_of_its_own` holds the UI project to it. Several instances of a page must work.
+- **Platforms:** one code base; differences behind `OperatingSystem.IsWindows()/IsMacOS()`. macOS cannot be checked from Windows: CI builds
+  and tests it, the owner tries it on a Mac.
 - Edit text files with the editor tools (UTF-8): Windows PowerShell 5.1 `Get-Content`/`Set-Content` double-encode umlauts.
 
 ## Versioning, branches, CI
 
 - `Directory.Build.props` holds major/minor. CI sets `Channel`, `BuildNumber` (GitHub run number), `BuildDate`: release
-  `0.1.42-20261123` (main), nightly `nightly-43-20261123` (dev), local `local-20261123` (everything else).
+  `0.1.42-20261201` (main), nightly `nightly-43-20261201` (dev), local `local-20261201` (everything else).
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other
   names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixScribeSetup.exe`, self test), macOS (test, publish
   osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixscribe-update.json` with `installer`, rolling releases
-  `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
-- MatCloud knows the app id `space` since contract 1.6.0; ThixLauncher lists ThixScribe in its catalog (`thixscribe`, CloudApp Space).
+  `release-channel` / `nightly-channel`, versioned release `v<version>` on main). GitHub Actions must be enabled for the repository
+  (Settings › Actions › General) before the first push builds anything.
+- MatCloud knows the app id `scribe` since contract 1.10.0.

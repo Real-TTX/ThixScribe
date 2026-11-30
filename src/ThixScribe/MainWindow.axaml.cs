@@ -106,6 +106,7 @@ public partial class MainWindow : MatWindow
         };
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
+        AddHandler(PointerPressedEvent, (_, _) => LastActivity = DateTime.UtcNow, RoutingStrategies.Tunnel, handledEventsToo: true);
         UpdateCoordinator.Checked += (_, _) => Ui.Post(ApplySidebar);
         SyncService.StatusChanged += (_, _) => Ui.Post(RefreshCloudStatus);
         SettingsService.Changed += (_, _) => Ui.Post(RefreshCloudStatus);
@@ -128,6 +129,9 @@ public partial class MainWindow : MatWindow
 
     /// <summary>Set by App when the application ends: then the window really closes.</summary>
     public bool IsExiting { get; set; }
+
+    /// <summary>When the window was last typed or clicked in (a full auto update waits while it is in use).</summary>
+    public DateTime LastActivity { get; private set; } = DateTime.MinValue;
 
     /// <summary>The project the pages show (null: none open).</summary>
     public Guid? CurrentProjectId { get; private set; }
@@ -355,6 +359,7 @@ public partial class MainWindow : MatWindow
 
     private void OnPreviewKeyDown(object? sender, KeyEventArgs e)
     {
+        LastActivity = DateTime.UtcNow;
         var withCommand = e.KeyModifiers.HasFlag(Ui.CommandKey.Modifier);
         var withShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
         switch (e.Key)

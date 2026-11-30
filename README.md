@@ -1,113 +1,221 @@
-<p align="center"><img src="branding/png/thixscribe-full.png" alt="ThixScribe" width="440"></p>
+<p align="center"><img src="branding/png/thixscribe-full.png" alt="ThixScribe" width="420"></p>
 
 # ThixScribe
 
-**Speicheranalyse für Windows und macOS** – eine interaktive Karte zeigt, was deine Laufwerke und Netzwerkfreigaben füllt,
-und jede neue Analyse zeigt, was seit der letzten gewachsen oder geschrumpft ist. Inspiriert von WinDirStat und dem
-Speicheranalysator von Synology, im Look der Mat-Familie.
+Das Schreibprogramm für Romane und Geschichten, für Windows und macOS (C#, Avalonia mit MatDesktop). Es bietet:
 
-- **Interaktive Karte (Treemap)**: jede Datei ist eine Kachel so groß wie ihr Anteil, Ordner rahmen ihren Inhalt ein, die Farbe
-  sagt die Art (Videos, Bilder, Audio, Dokumente, Archive, Programme, Entwicklung, System & Cache, Sonstige). Klick wählt,
-  Doppelklick zoomt in den Ordner, der Pfad darüber zoomt wieder hinaus, Rechtsklick öffnet das Menü.
-- **Liste daneben in Tabs**: *Ordner* als Baum mit Anteil, Größe und Veränderung, *Größte Dateien*, *Veränderungen* (was seit
-  der gewählten früheren Analyse dazukam, wuchs, schrumpfte oder verschwand) und *Dateitypen* (Klick hebt die Art auf der Karte hervor).
-  Liste und Karte wählen immer dasselbe.
-- **Direkt öffnen und löschen**: Öffnen, im Explorer/Finder zeigen, Pfad kopieren – und Löschen (lokal in den Papierkorb,
-  auf einer Freigabe endgültig, mit Rückfrage). Die Karte rechnet sofort neu.
-- **Quellen**: Laufwerke, Ordner und **SMB-Freigaben** (`\\nas\daten` bzw. `smb://nas/daten`, optional mit Benutzer und
-  Passwort – das Passwort bleibt geschützt auf dem Computer). Beim ersten Start werden die Laufwerke des Computers als Quellen angelegt.
-- **Analysen bleiben gespeichert**: je Quelle die letzten 5 … 50 (oder alle). Jede neue Analyse wird mit der vorherigen
-  verglichen – Kennzahl „Veränderung“, Färbung „nach Veränderung“ (rot gewachsen, blau geschrumpft) und die Liste der Veränderungen.
-- **Automatisch analysieren** (täglich, wöchentlich, monatlich) im Hintergrund, mit einer Mitteilung, was sich verändert hat.
-- **MatCloud** (die Cloud der Thix-Apps): Quellen und Analysen sind auf all deinen PCs und Macs gleich – du siehst auch die
-  Laufwerke deiner anderen Computer und wie sie wachsen. Ein Laufwerk wird nur auf seinem Computer analysiert, eine Freigabe überall.
-- **Tray / Menüleiste**, **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit optionalem
-  **Full-Auto-Update**, hell und dunkel.
+- das Manuskript in Kapiteln und Szenen
+- Figuren, Orte und Recherche
+- einen Zeitstrahl der Handlung und ein Denkbrett für Ideen
+- Stilanalyse und Lesbarkeit
+- Schreibziele mit Statistik
+- den Export als Normseite, Word, PDF und E-Book
 
-| Karte (hell) | Karte (dunkel) |
+Mit MatCloud ist alles auf jedem PC und Mac gleich.
+
+![Das Manuskript: Kapitel und Szenen links, der Text in der Mitte, der Inspektor der Szene rechts](docs/images/main-manuscript-light.png)
+
+## Screenshots
+
+| Projekte | Fokusmodus |
 |---|---|
-| ![Karte](docs/images/main-map-light.png) | ![Karte dunkel](docs/images/main-map-dark.png) |
+| ![Die Projekte mit Wortzahl, Ziel und Fortschritt](docs/images/main-projects-light.png) | ![Nur der Text, im Vollbild](docs/images/main-focus-dark.png) |
 
-| Färbung nach Veränderung | Quellen | Analysen |
-|---|---|---|
-| ![Veränderungen](docs/images/main-map-changes-light.png) | ![Quellen](docs/images/main-sources-light.png) | ![Analysen](docs/images/main-analyses-light.png) |
-
-| Quelle (SMB-Freigabe) | Einstellungen | Cloud: im Browser anmelden |
-|---|---|---|
-| ![Quelle](docs/images/main-source-light.png) | ![Einstellungen](docs/images/main-settings-light.png) | ![Cloud](docs/images/main-cloud-light.png) |
-
-## Bedienung
-
-| Taste / Maus | Wirkung |
+| Figuren & Welt | Eine Figur |
 |---|---|
-| Klick auf eine Kachel oder Zeile | wählen (Karte und Liste zeigen dasselbe) |
-| Doppelklick / `Enter` in der Liste | in den Ordner zoomen (eine Datei: öffnen) |
-| `Rücktaste` | eine Ebene höher |
-| `Entf` (macOS `⌘ + ⌫`) | löschen (mit Rückfrage, abschaltbar) |
-| Rechtsklick | Öffnen, Im Explorer/Finder zeigen, Pfad kopieren, Hineinzoomen, Löschen |
-| `F5` | die Quelle neu analysieren |
-| `→` `←` in der Liste | Ordner auf- / zuklappen |
-| `Strg/⌘ + 1 / 2 / 3` | Karte / Quellen / Analysen |
-| `Strg/⌘ + N` | neue Quelle |
-| `Strg/⌘ + ,` | Einstellungen |
-| `Strg/⌘ + B` | Menü ein- / ausklappen |
-| `Esc` | zurück zur Karte |
+| ![Figuren, Orte, Gegenstände, Gruppen und Recherche](docs/images/main-organizer-light.png) | ![Das Formular einer Figur mit ihren Reitern](docs/images/main-element-light.png) |
 
-Die Version unten links („Version 1.0.0 · release“) öffnet „Über ThixScribe“.
+| Zeitstrahl | Denkbrett |
+|---|---|
+| ![Ereignisse auf Handlungssträngen](docs/images/main-timeline-light.png) | ![Karten und Verbindungen](docs/images/main-board-light.png) |
+
+| Analyse | Ziele |
+|---|---|
+| ![Stilanalyse mit Lesbarkeit und Hinweisen](docs/images/main-analysis-light.png) | ![Tagesziel, Serie, Fortschritt und die letzten 30 Tage](docs/images/main-goals-light.png) |
+
+| Exportieren | Dunkel |
+|---|---|
+| ![Export als Word, PDF, EPUB …](docs/images/main-export-light.png) | ![Das Manuskript im dunklen Erscheinungsbild](docs/images/main-manuscript-dark.png) |
+
+Alle Bilder in [`docs/images`](docs/images) gibt es hell und dunkel. Sie entstehen mit `ThixScribe --snapshot` aus dem Beispielprojekt „Der Leuchtturm von Kerrin“.
+
+## Was ThixScribe kann
+
+### Projekte
+
+Ein Projekt ist ein Buch. Es hat:
+
+- Titel, Untertitel, Autorin oder Autor, Genre und Status (Planung, Schreiben, Überarbeitung, Lektorat, Fertig, Archiviert)
+- einen Klappentext
+- Wortziel, Tagesziel und Abgabetermin
+
+Für ein neues Projekt gibt es Vorlagen: leer, drei Akte, Heldenreise (12 Stationen), sieben Punkte und Kurzgeschichte. Jede Vorlage legt Kapitel und Szenen mit einem Hinweis an, wofür sie gedacht sind.
+
+Ein archiviertes Projekt bleibt lesbar, exportierbar und analysierbar, lässt sich aber nicht mehr ändern. Beim ersten Start liegt das Beispielprojekt bereit.
+
+### Manuskript
+
+- **Navigator:** Kapitel und Szenen mit Status (Idee, Rohfassung, Überarbeitet, Fertig) und Wortzahl.
+  - Darüber eine Suche über Titel und Text.
+  - Darunter: neues Kapitel, neue Szene, nach oben, nach unten, löschen.
+  - Im Kontextmenü: umbenennen, in ein anderes Kapitel verschieben.
+  - Wählst du ein Kapitel, zeigt es seine Szenen als Karten mit Zusammenfassung.
+- **Text:**
+  - Eine Spalte wie eine Buchseite. Schrift, Größe, Zeilenabstand und Breite stellst du selbst ein.
+  - `*kursiv*` und `**fett**` (Strg+I, Strg+B) erscheinen gleich als kursiv und fett. Eine Zeile `* * *` trennt Teile einer Szene.
+  - Namen von Figuren und Orten (auch ihre weiteren Namen) sind im Text hervorgehoben.
+  - Auf Wunsch unterstreicht ThixScribe Stilhinweise schon beim Schreiben.
+  - Suchen in der Szene, Ersetzen im ganzen Manuskript, Szene am Cursor teilen.
+- **Schreibmaschinenmodus:** Die Zeile mit dem Cursor bleibt in der Mitte.
+- **Fokusmodus** (F11 oder Strg+Umschalt+F): Vollbild, nur der Text und eine ruhige Statuszeile.
+- **Inspektor** rechts:
+  - Titel, Status, Sichtweise, Figuren, Ort, Zeit in der Geschichte, Handlungsstrang, Wortziel, Zusammenfassung, Notizen.
+  - „Im Text erkannt“ schlägt Figuren und Orte vor, die die Szene nennt.
+- **Statusleiste:** Wörter der Szene, des Kapitels und des Buchs, heute geschriebene Wörter mit dem Tagesziel, Lesezeit, Zeile und Spalte.
+- **Speichern:** Der Text speichert sich selbst, kurz nach dem Tippen, beim Wechsel der Szene und beim Schließen. Strg+S geht auch.
+
+### Figuren & Welt
+
+Figuren, Orte, Gegenstände, Gruppen sowie Notizen und Recherche. Die Liste hat Suche, Filter nach Art und Sortierung.
+
+Jede Art hat ihre eigenen Reiter. Eine Figur hat zum Beispiel Allgemein, Aussehen, Persönlichkeit, Antrieb, Hintergrund und Notizen. Ein Ort hat keine Felder einer Figur.
+
+Zu jedem Eintrag gehören außerdem:
+
+- ein Bild und eine Farbe
+- weitere Namen, unter denen ihn der Text findet
+- die Szenen, in denen er vorkommt
+
+### Zeitstrahl und Denkbrett
+
+- **Zeitstrahl:** die Ereignisse der Geschichte mit Datum und, wenn du willst, Uhrzeit, auf ihren Handlungssträngen, mit Beteiligten und Szenen. Als Zeitstrahl oder als Liste.
+- **Denkbrett:** eine große Fläche für Karten mit Gedanken, Fragen und Figuren, verbunden durch beschriftete Linien.
+
+### Analyse
+
+Die Stilanalyse für eine Szene, ein Kapitel oder das ganze Manuskript zeigt:
+
+- Wortwiederholungen auf kurzem Abstand
+- Füllwörter
+- lange Sätze
+- Passiv
+- schwache Verben
+- Floskeln
+- Nominalstil
+- gleiche Satzanfänge
+- doppelte Wörter
+- Typografie (gerade Anführungszeichen, drei Punkte, Bindestrich statt Gedankenstrich …)
+
+Dazu kommen die Zahlen: Lesbarkeit (Flesch nach Amstad), Satzlängen, Dialoganteil, Wortvielfalt, Normseiten und die häufigsten Wörter. Ein Doppelklick auf einen Hinweis springt an die Stelle im Text.
+
+Die Analyse zeigt nur Stellen. Was davon gut ist, entscheidest du.
+
+### Ziele
+
+Gezählt werden die heute netto geschriebenen Wörter: geschrieben minus gelöscht, über alle Geräte. Die Seite zeigt:
+
+- Tagesziel und Serie der Tage mit Schreiben
+- Fortschritt zum Wortziel
+- wie viele Wörter pro Tag der Abgabetermin verlangt
+- wann das Buch bei diesem Tempo fertig wäre
+- die letzten 30 Tage als Diagramm
+
+Auf Wunsch erinnert ThixScribe zur gewählten Uhrzeit an das Tagesziel.
+
+### Exportieren und sichern
+
+- **Word (.docx)** und **PDF**, jeweils als **Normseite** oder als **Buchseite**:
+  - Normseite: Courier 12 pt, 30 Zeilen zu 60 Zeichen, Kopfzeile mit Name, Titel und Seitenzahl.
+  - Buchseite: A5, Serifenschrift, Blocksatz.
+- **EPUB** für E-Reader, **Markdown**, **reiner Text** und **HTML**.
+- Optionen: Titelseite, nummerierte Kapitel, Szenentitel, nur Szenen ab einem Status, eine Auswahl der Kapitel.
+- **Projektdatei (.thixscribe):** das ganze Projekt in einer Datei, zum Weitergeben oder Aufheben. Beim Importieren entsteht immer ein neues Projekt, nichts wird überschrieben.
+- **Automatische Sicherung:** täglich oder wöchentlich in `Dokumente/ThixScribe/Sicherungen`. ThixScribe behält die neuesten 5 bis 50 je Projekt.
 
 ## Installation
 
-**Windows** – `ThixScribeSetup.exe` aus dem [Release-Kanal](https://github.com/Real-TTX/ThixScribe/releases/tag/release-channel)
-starten. Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixScribe` (ohne Administratorrechte), mit Startmenü,
-„Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt). Auch über den
-**ThixLauncher** installierbar (Store der Thix-Apps). Deinstallieren über „Installierte Apps“.
+Fertige Builds liegen unter [Releases](https://github.com/Real-TTX/ThixScribe/releases):
 
-**macOS** – `ThixScribe-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixScribe in „Programme“ ziehen.
-Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen. Für geschützte Ordner (Schreibtisch, Dokumente,
-Downloads, andere Volumes) fragt macOS einmal; mit „Festplattenvollzugriff“ liest ThixScribe alles.
+- **Windows:** `ThixScribeSetup.exe` installiert ThixScribe ohne Administratorrechte für dein Benutzerkonto nach `%LocalAppData%\Programs\ThixScribe`. Die Exe ist zugleich ihr eigenes Setup: Starten installiert oder aktualisiert, „Installierte Apps“ deinstalliert.
+- **macOS:** `ThixScribe-macOS-arm64.dmg` (Apple Silicon) oder `ThixScribe-macOS-x64.dmg` (Intel) öffnen und ThixScribe in „Programme“ ziehen.
 
-**Cloud** – die Cloud ist **MatCloud**, die gemeinsame Cloud aller Thix-Apps (eigenes Repository `MatCloud`, Docker, Port 4950).
-In ThixScribe unter Einstellungen › Cloud die Adresse eingeben und **„Im Browser anmelden“** wählen (oder mit Benutzername und
-Passwort). Über den ThixLauncher installiert, ist ThixScribe gleich angemeldet.
+Das Setup bietet einen Autostart bei der Anmeldung an. ThixScribe startet dann unsichtbar im Infobereich beziehungsweise in der Menüleiste, sichert dort deine Projekte und erinnert an das Tagesziel.
 
-## Versionen, Kanäle, Updates
+Das Fenster zu schließen versteckt es nur. Ganz beenden geht über „Beenden“ im Symbol.
 
-| Branch | Version | Desktop-Kanal |
-|---|---|---|
-| `main` | `0.1.<build>-<datum>` (z. B. `0.1.42-20261123`) | `release-channel` + Release `v<version>` |
-| `dev` | `nightly-<build>-<datum>` | `nightly-channel` |
-| sonst / lokal | `local-<datum>` | – (keine Updates) |
+Ohne Fenster (für Skripte, Intune und Ähnliches):
 
-Jede installierte Version prüft beim Start und alle 6 Stunden ihren eigenen Kanal (abschaltbar); mit „Updates automatisch
-installieren“ (Full-Auto-Update, bei neuen Installationen an) wird ohne Rückfrage aktualisiert und neu gestartet.
-Nach dem Update startet ThixScribe wieder: mit seinem Fenster, wenn das Update dort mit „Update installieren“ angestoßen wurde
-oder das Fenster offen war, sonst still im Tray bzw. in der Menüleiste.
-
-## Für Administratoren
-
-Richtlinien (Wert 1): Windows `HKLM\SOFTWARE\Policies\ThixScribe`, macOS Konfigurationsprofil `info.schmoldt.thixscribe`.
-
-| Richtlinie | Wirkung |
+| Befehl | Wirkung |
 |---|---|
-| `LockConfiguration` | Einstellungen nur lesbar |
-| `DisableCloud` | keine Verbindung zur MatCloud |
-| `DisableUpdates` | keine Update-Prüfung, keine Installation |
-| `DisableDelete` | ThixScribe zeigt und öffnet, löscht aber nichts |
-| `DisableShares` | keine Netzwerkfreigaben als Quellen |
+| `ThixScribeSetup.exe --quiet` | installiert mit den Standardoptionen |
+| `ThixScribeSetup.exe --update` | installiert oder aktualisiert still |
+| `ThixScribe.exe --uninstall [--quiet]` | deinstalliert; deine Projekte bleiben erhalten, wenn du nichts anderes wählst |
 
-## Entwicklung
+### Updates
+
+Jeder Kanal hat ein mitlaufendes Release: `release-channel` für den Branch `main` und `nightly-channel` für `dev`. Darin liegt `thixscribe-update.json` mit Version, Build-Nummer und SHA-256 jedes Pakets.
+
+ThixScribe prüft kurz nach dem Start und danach alle 6 Stunden. Es lädt eine neue Version im Hintergrund und prüft die Prüfsumme.
+
+Mit „Updates automatisch installieren“ (Full-Auto-Update, Standard) installiert ThixScribe ohne Rückfrage, aber nie, während du schreibst: Ist das Fenster offen und wurde in den letzten zehn Minuten benutzt, wartet das Update. Vorher speichert ThixScribe immer den Text, danach öffnet es die Szene wieder. Unter Einstellungen › Updates geht es auch von Hand. Lokale Builds aktualisieren sich nie selbst.
+
+Administratoren können per Richtlinie eingreifen. Unter Windows liegt sie in `HKLM\SOFTWARE\Policies\ThixScribe` (DWORD 1), unter macOS im Konfigurationsprofil `info.schmoldt.thixscribe`:
+
+- `LockConfiguration` sperrt die Einstellungen. Schreiben, Projekte und Sicherungen gehen weiter.
+- `DisableCloud` schaltet die Synchronisierung ab.
+- `DisableUpdates` schaltet die Updates ab.
+
+## Sync mit MatCloud
+
+MatCloud ist die selbst betriebene Cloud der Thix-Apps. Mit ihr sind deine Projekte auf allen PCs und Macs gleich, mit Manuskript, Welt, Zeitstrahl, Denkbrett und Schreibstatistik. ThixScribe nutzt die allgemeine Synchronisierung von MatCloud (App `scribe`).
+
+**Verbinden:** Einstellungen › Cloud.
+
+1. Die Adresse der MatCloud eintragen.
+2. **Im Browser anmelden:** ThixScribe zeigt einen Code. Du meldest dich auf der Seite der Cloud an, mit Passwort oder über MatIdentity, und bestätigst den Code.
+3. Oder mit Benutzername und Passwort eines lokalen Kontos. Das Passwort wird nie gespeichert, nur ein Geräte-Token, geschützt über DPAPI unter Windows und den Schlüsselbund unter macOS.
+
+Installiert ThixLauncher ThixScribe, übernimmt ThixScribe dessen Anmeldung.
+
+**Was abgeglichen wird:** Projekte, Kapitel, Szenen, Figuren und Orte, Ereignisse, Karten und Linien des Denkbretts und die Schreibtage. Die zuletzt gemachte Änderung gewinnt. Gelöschtes verschwindet auf allen Geräten. ThixScribe gleicht im Hintergrund ab, sofort nach dem Speichern. Änderungen anderer Geräte kommen innerhalb von Sekunden an.
+
+**Kein Text geht verloren:** Wurde dieselbe Szene auf zwei Geräten gleichzeitig geändert, bleibt die Fassung des anderen Geräts in der Szene. Deine Fassung liegt direkt dahinter als „Titel (Konflikt Gerätename)“. Ein offener Editor überschreibt nie einen Text, der sich inzwischen anderswo geändert hat.
+
+## Aufbau
+
+| Projekt | Inhalt |
+|---|---|
+| `src/ThixScribe.Core` | Modelle, Business-Layer (statische Klassen: `ProjectService`, `ManuscriptService`, `ElementService`, `TimelineService`, `BoardService`, `GoalService`, `StyleAnalyzer`, `ExportService`, `BackupService`, `AccessGuard`, `SyncService` …), Infrastruktur (`ScribeStore` mit SQLite, `SettingsStore`, `TokenStore`, `Log` …) |
+| `src/ThixScribe.Core/MatCloud` | Kopie des Vertrags von MatCloud. Wird hier nie bearbeitet. |
+| `src/ThixScribe` | Avalonia-App mit MatDesktop und AvaloniaEdit: Hauptfenster, Seiten, Editor, Dialoge, Setup, Tray, Selbsttest, Snapshots |
+| `src/ThixScribe/MatDesktop` | Kopie des Desktop-Toolkits aus MatDesign. Wird hier nie bearbeitet. |
+| `tests/ThixScribe.Tests` | Business-Layer, Sync zweier Computer, Oberfläche headless, Setup und Updates |
+| `branding/`, `tools/` | Logo in allen Detailstufen und das Skript, das daraus PNG, ICO und ICNS macht |
+
+## Bauen
 
 ```bash
 dotnet build ThixScribe.slnx
 dotnet test tests/ThixScribe.Tests
-dotnet run --project src/ThixScribe -- --snapshot docs/images   # alle Fenster als PNG (hell/dunkel) mit Beispieldaten
+dotnet run --project src/ThixScribe
 ```
 
-- Tests: Scanner, gespeicherte Bäume, Vergleich, Treemap, Quellen mit allen Prüfungen, Löschen (nie das System, nur der
-  Testordner), Sync zweier Computer gegen eine MatCloud im Speicher (`FakeCloud`) und die Oberfläche headless gerendert.
-- `ThixScribe.exe --self-test <bericht.txt>` prüft das veröffentlichte (getrimmte) Programm selbst; die CI führt das bei jedem Windows-Build aus.
-- `THIXSCRIBE_DATA_DIR=<ordner>` startet die App mit eigenem Datenordner (eigene Instanz, berührt nichts Installiertes).
-- Logo und Icons: `branding/` ([branding/README.md](branding/README.md)).
-- Aufbau und Regeln: [CLAUDE.md](CLAUDE.md).
+- Eine eigene Instanz mit eigenen Daten bekommst du mit `THIXSCRIBE_DATA_DIR=<ordner>`.
+- Windows-Build wie in der CI: `dotnet publish src/ThixScribe -c Release -r win-x64 -o publish`. Danach prüft sich das Programm mit `publish\ThixScribe.exe --self-test bericht.txt` selbst.
+- Die Bilder für README und Doku: `dotnet run --project src/ThixScribe -- --snapshot docs/images`.
 
-© Matthias Schmoldt
+## Versionierung
+
+| Kanal | Branch | Format | Beispiel |
+|---|---|---|---|
+| Release | `main` | `<major>.<minor>.<build>-<builddate>` | `0.1.42-20261201` |
+| Nightly | `dev` | `nightly-<build>-<builddate>` | `nightly-42-20261201` |
+| Local | alles andere | `local-<builddate>` | `local-20261201` |
+
+`major.minor` steht in `Directory.Build.props`. Die Build-Nummer ist die Laufnummer der GitHub-Action `desktop`. Der Update-Check vergleicht sie.
+
+## Hinweise
+
+- macOS: Das DMG ist nur ad-hoc signiert, denn es gibt kein Apple-Developer-Konto. Beim ersten Start mit Rechtsklick auf die App „Öffnen“ wählen.
+- Windows: Setup und Exe sind nicht signiert. SmartScreen kann beim ersten Start nachfragen.
+- Eine Rechtschreibprüfung ist noch nicht eingebaut.
