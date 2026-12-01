@@ -14,7 +14,7 @@
               <Image Source="/Assets/logo-256.png" Width="88" Height="88" RenderOptions.BitmapInterpolationMode="HighQuality" />
               <StackPanel VerticalAlignment="Center" Spacing="4">
                 <TextBlock FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold">
-                  <Run Text="Thix" /><Run Text="Space" Foreground="{DynamicResource Mat.AccentText}" />
+                  <Run Text="Thix" /><Run Text="Scribe" Foreground="{DynamicResource Mat.AccentText}" />
                 </TextBlock>
                 <TextBlock Text="Speicheranalyse für Windows und macOS" Theme="{StaticResource MatText.Muted}" />
                 <SelectableTextBlock x:Name="VersionText" FontSize="{DynamicResource Mat.FontSizeSm}" />

@@ -140,11 +140,11 @@ internal static class ThixScribeSetup
         options.TryGetValue("autostart", out var autostart) ? autostart : null,
         options.TryGetValue("updates", out var updates) ? updates : null);
 
-    /// <summary>The word mark of the title bar ("Thix" and "Space" in the accent text) for the header of the setup.</summary>
+    /// <summary>The word mark of the title bar ("Thix" and "Scribe" in the accent text) for the header of the setup.</summary>
     private static TextBlock WordMark()
     {
         var mark = new TextBlock { FontSize = MatTokens.Type.Fs2xl, FontWeight = Avalonia.Media.FontWeight.SemiBold };
-        var accent = new Run("Space");
+        var accent = new Run("Scribe");
         accent.Bind(TextElement.ForegroundProperty, mark.GetResourceObservable("Mat.AccentText"));
         mark.Inlines = [new Run("Thix"), accent];
         return mark;

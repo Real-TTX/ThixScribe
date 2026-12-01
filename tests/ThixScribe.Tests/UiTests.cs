@@ -172,6 +172,35 @@ public sealed class UiTests
     }
 
     [AvaloniaFact]
+    public void The_word_mark_reads_ThixScribe_in_the_title_bar_on_About_and_in_the_setup()
+    {
+        // "Thix" and the name in the accent: one word mark everywhere (no name of another app left over from a template)
+        using var data = new TestData();
+        var window = Open();
+        Assert.Equal(["ThixScribe"], WordMarks(window));
+        window.ShowAbout();
+        Settle(window);
+        Assert.Equal(["ThixScribe", "ThixScribe"], WordMarks(window));
+        window.Close();
+
+        if (OperatingSystem.IsWindows())
+        {
+            var setup = Setup.ThixScribeSetup.Create(false, false, AppInfo.Version, @"C:\Users\Anna\AppData\Local\Programs\ThixScribe", _ => Task.CompletedTask);
+            setup.Show();
+            Settle(setup);
+            Assert.Equal(["ThixScribe"], WordMarks(setup));
+            setup.Close();
+        }
+    }
+
+    /// <summary>The texts of the word marks of a window: text blocks whose first run is "Thix".</summary>
+    private static List<string> WordMarks(Window window) =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>()
+            .Where(text => text.Inlines?.OfType<Avalonia.Controls.Documents.Run>().FirstOrDefault()?.Text == "Thix")
+            .Select(text => string.Concat(text.Inlines!.OfType<Avalonia.Controls.Documents.Run>().Select(run => run.Text)))
+            .ToList();
+
+    [AvaloniaFact]
     public void The_version_reads_the_same_everywhere()
     {
         using var data = new TestData();
