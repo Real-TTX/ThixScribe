@@ -33,7 +33,6 @@ public partial class MainWindow : MatWindow
     private readonly Lazy<ExportPage> _export = new(() => new ExportPage());
     private readonly Lazy<SettingsPage> _settings = new(() => new SettingsPage());
     private readonly Lazy<AboutPage> _about = new(() => new AboutPage());
-    private readonly DispatcherTimer _sizeTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private readonly MatNavItem _navProjects;
     private readonly MatNavItem _navManuscript;
     private readonly MatNavItem _navOrganizer;
@@ -52,8 +51,11 @@ public partial class MainWindow : MatWindow
         InitializeComponent();
         UseOwnTitleBar();
         var settings = SettingsService.Get();
-        Width = settings.WindowWidth;
-        Height = settings.WindowHeight;
+        // where it was; outside the screens connected now centred in its default size, maximised again on its screen (MatDesktop)
+        var defaults = new AppSettings();
+        RestorePlacement(
+            new MatWindowPlacement(settings.WindowX, settings.WindowY, settings.WindowWidth, settings.WindowHeight, MatWindowPlacement.ParseMode(settings.WindowMode)),
+            new Size(defaults.WindowWidth, defaults.WindowHeight));
 
         TitleBar.Logo = Ui.Logo;
         TitleBar.CloseRequested += (_, e) =>
@@ -91,19 +93,15 @@ public partial class MainWindow : MatWindow
         AddToMenuFoot();
         _projects.ProjectOpened += (_, id) => OpenProject(id);
 
-        _sizeTimer.Tick += (_, _) =>
+        PlacementChanged += (_, placement) => SettingsService.Remember(current => current with
         {
-            _sizeTimer.Stop();
-            if (WindowState == WindowState.Normal)
-            {
-                SettingsService.Remember(current => current with { WindowWidth = Width, WindowHeight = Height });
-            }
-        };
-        Resized += (_, _) =>
-        {
-            _sizeTimer.Stop();
-            _sizeTimer.Start();
-        };
+            WindowX = placement.X,
+            WindowY = placement.Y,
+            WindowWidth = placement.Width,
+            WindowHeight = placement.Height,
+            // the full screen of the focus mode is for the moment: the window starts again as it was before it
+            WindowMode = (IsFocusMode ? (StateAfterFocus == WindowState.Maximized ? MatWindowMode.Maximized : MatWindowMode.Normal) : placement.Mode).ToString(),
+        });
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         AddHandler(PointerPressedEvent, (_, _) => LastActivity = DateTime.UtcNow, RoutingStrategies.Tunnel, handledEventsToo: true);
@@ -301,9 +299,12 @@ public partial class MainWindow : MatWindow
         IsFocusMode = false;
         Sidebar.IsVisible = true;
         TitleBar.IsVisible = true;
-        WindowState = _stateBeforeFocus == WindowState.FullScreen ? WindowState.Normal : _stateBeforeFocus;
+        WindowState = StateAfterFocus;
         _manuscript.Value.SetFocusMode(false);
     }
+
+    /// <summary>The state the window goes back to when the focus mode ends (and the one remembered while it lasts): the one before it, never full screen.</summary>
+    private WindowState StateAfterFocus => _stateBeforeFocus == WindowState.FullScreen ? WindowState.Normal : _stateBeforeFocus;
 
     public void ToggleFocusMode()
     {

@@ -325,6 +325,89 @@ public sealed class UiTests
         return (codec.Info.Width, codec.Info.Height);
     }
 
+    [AvaloniaFact]
+    public void The_window_starts_where_it_was_and_centred_in_its_default_size_when_that_is_off_the_screens()
+    {
+        using var data = new TestData();
+        var probe = new MainWindow();
+        var screen = probe.ScreenAreas().Single(area => area.IsPrimary);
+        probe.Close();
+
+        // on the screen: where it was, and a move, a resize and maximising are remembered
+        SettingsService.Remember(settings => settings with { WindowX = screen.X + 30, WindowY = screen.Y + 20, WindowWidth = 1000, WindowHeight = 640 });
+        var window = new MainWindow();
+        window.ShowFromTray();
+        Settle(window);
+        Assert.Equal(new PixelPoint(screen.X + 30, screen.Y + 20), window.Position);
+        Assert.Equal((1000d, 640d), (window.Width, window.Height));
+
+        window.Position = new PixelPoint(screen.X + 50, screen.Y + 40);
+        window.Width = 1100;
+        Settle(window);
+        window.CapturePlacement();
+        window.WindowState = WindowState.Maximized;
+        Settle(window);
+        window.CapturePlacement();
+        var saved = SettingsService.Get();
+        Assert.Equal((screen.X + 50, screen.Y + 40, 1100d, 640d, "Maximized"), (saved.WindowX, saved.WindowY, saved.WindowWidth, saved.WindowHeight, saved.WindowMode));
+        window.Close();
+
+        // on a screen that is gone: maximised again, its normal bounds the default size centred on the primary screen
+        SettingsService.Remember(settings => settings with { WindowX = screen.Right + 4000, WindowY = screen.Y, WindowWidth = 2400, WindowHeight = 1500 });
+        var again = new MainWindow();
+        var defaults = new AppSettings();
+        var height = Math.Min(defaults.WindowHeight, screen.Height / screen.Scaling);
+        Assert.Equal(WindowState.Maximized, again.WindowState);
+        Assert.Equal((defaults.WindowWidth, height), (again.Width, again.Height));
+        Assert.True(MatWindowPlacement.IsVisible(again.Position.X, again.Position.Y, again.Width, again.Height, [screen]));
+
+        // normal and off the screens: centred in the default size
+        SettingsService.Remember(settings => settings with { WindowMode = "Normal" });
+        var normal = new MainWindow();
+        Assert.Equal(WindowState.Normal, normal.WindowState);
+        Assert.Equal((defaults.WindowWidth, height), (normal.Width, normal.Height));
+        Assert.Equal(screen.X + ((screen.Width - (int)Math.Round(defaults.WindowWidth * screen.Scaling)) / 2), normal.Position.X);
+        again.Close();
+        normal.Close();
+    }
+
+    [AvaloniaFact]
+    public void The_full_screen_of_the_focus_mode_is_not_remembered_as_the_window_mode()
+    {
+        using var data = new TestData();
+        SampleProjects.Create();
+        SettingsService.Remember(settings => settings with { LastProjectId = SampleProjects.ProjectId, WindowMode = "Normal" });
+        var window = Open();
+
+        // normal before: the focus mode's full screen is remembered as normal, the bounds stay the normal ones
+        window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+        Settle(window);
+        Assert.True(window.IsFocusMode);
+        Assert.Equal(WindowState.FullScreen, window.WindowState);
+        window.CapturePlacement();
+        Assert.Equal(MatWindowMode.FullScreen, window.Placement!.Mode);
+        var saved = SettingsService.Get();
+        Assert.Equal(("Normal", 1360d, 860d), (saved.WindowMode, saved.WindowWidth, saved.WindowHeight));
+
+        // maximised before: maximised it is remembered, and so it comes back after the focus mode
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Settle(window);
+        window.WindowState = WindowState.Maximized;
+        Settle(window);
+        window.CapturePlacement();
+        Assert.Equal("Maximized", SettingsService.Get().WindowMode);
+        window.KeyPressQwerty(PhysicalKey.F11, RawInputModifiers.None);
+        Settle(window);
+        window.CapturePlacement();
+        Assert.Equal(WindowState.FullScreen, window.WindowState);
+        Assert.Equal("Maximized", SettingsService.Get().WindowMode);
+        window.KeyPressQwerty(PhysicalKey.Escape, RawInputModifiers.None);
+        Settle(window);
+        window.CapturePlacement();
+        Assert.Equal((WindowState.Maximized, "Maximized"), (window.WindowState, SettingsService.Get().WindowMode));
+        window.Close();
+    }
+
     private static RawInputModifiers CommandModifier => OperatingSystem.IsMacOS() ? RawInputModifiers.Meta : RawInputModifiers.Control;
 
     private static MainWindow Open(double width = 1360, double height = 860)
