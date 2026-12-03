@@ -36,7 +36,7 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   every export (also the PDF through Skia), the project file, the token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.2.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.3.2): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixScribe/Assets`
   (see branding/README.md). The logo is also in MatCloud (`src/MatCloud/wwwroot/img/apps/thixscribe*`).
 - `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data (its backups go into `<folder>/Sicherungen`).
