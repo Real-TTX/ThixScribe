@@ -410,4 +410,17 @@ public sealed class CoreTests : IDisposable
         AccessPolicy.UsePolicyReaderForTests(name => name == "LockConfiguration");
         Assert.Throws<BusinessException>(() => SettingsService.Update(settings => settings with { EditorFontSize = 18 }));
     }
+
+    [Fact]
+    public void The_window_place_and_mode_are_remembered_and_a_strange_mode_is_normal()
+    {
+        Assert.Equal((null, null, "Normal"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowX = -1800, WindowY = 120, WindowMode = "Maximized" });
+        SettingsStore.Reset();
+        Assert.Equal((-1800, 120, "Maximized"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowMode = "Minimized" });
+        Assert.Equal("Normal", SettingsService.Get().WindowMode);
+    }
 }

@@ -36,7 +36,7 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   every export (also the PDF through Skia), the project file, the token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.3.2): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.4.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixScribe/Assets`
   (see branding/README.md). The logo is also in MatCloud (`src/MatCloud/wwwroot/img/apps/thixscribe*`).
 - `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data (its backups go into `<folder>/Sicherungen`).
@@ -51,7 +51,8 @@ src/ThixScribe.Core     (no UI) models, business layer (static classes), infrast
   Models/              ScribeEntity (Id, ProjectId, CreateDate, UpdateDate, SyncState – the base of every row), Project (+ ProjectStatus, ProjectInput),
                        Manuscript (Chapter, Scene, SceneStatus, SceneDetails, SceneSaveResult), StoryElement (ElementKind, ElementInput, ElementFields:
                        which fields a kind has on which tab), Planning (TimelineEvent, BoardCard, BoardLink, WritingDay), DataPalette (the eight data
-                       colours), AppSettings (+ CloudSettings), BusinessException
+                       colours), AppSettings (+ CloudSettings; the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's
+                       MatWindowPlacement, only SettingsService.Remember writes it), BusinessException
   Business/            AccessGuard (every permission check: project exists, archived = read-only, rows only of their own project), ProjectService
                        (+ ProjectTemplates: empty, three acts, hero's journey, seven points, short story), ManuscriptService (outline, chapters and scenes:
                        add, move, split, delete; SaveText with conflict copy when the stored text is not the editor's base; search and replace;
@@ -70,7 +71,10 @@ src/ThixScribe.Core     (no UI) models, business layer (static classes), infrast
 src/ThixScribe          (Avalonia app)
   App / Program        start-up, setup mode, single instance, tray, sync, routine (backup, reminder), notifications (TRAY-04), the sample project at
                        the very first start, AvaloniaEdit's styles, the soft selection of the TreeView (App.axaml)
-  MainWindow           MatTitleBar (the open project with its words and today's words in the middle), MatNav: Projekte, Manuskript, Figuren & Welt,
+  MainWindow           starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
+                       on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember, during the
+                       focus mode with the state from before it, never its full screen);
+                       MatTitleBar (the open project with its words and today's words in the middle), MatNav: Projekte, Manuskript, Figuren & Welt,
                        Zeitstrahl, Denkbrett, Analyse, Ziele, Exportieren, Einstellungen; foot: cloud state, version = About. Opens a project, tells
                        every IProjectPage which one, focus mode (full screen, only the text), saves the text before it hides or ends
   Pages/               ProjectsPage + ProjectForm (list with toolbar and actions; tabs Allgemein | Beschreibung | Ziele | Vorlage), ManuscriptPage
