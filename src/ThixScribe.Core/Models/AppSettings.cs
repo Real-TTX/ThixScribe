@@ -38,6 +38,13 @@ public sealed record AppSettings
 
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>
+    /// "Anwendung ins Tray minimieren" (installer.json, Einstellungen › Allgemein): on, the icon in the tray (macOS: the menu bar, in the Dock
+    /// only while the window is open) and closing the window only hides it; off, no tray icon, closing the window ends ThixScribe and a start
+    /// in the background shows the window. Off by default: ThixScribe is a writing program, opened and closed like any other.
+    /// </summary>
+    public bool MinimizeToTray { get; init; }
+
     // ---- Editor ---------------------------------------------------------------------------------------------------
 
     public EditorFont EditorFont { get; init; } = EditorFont.Serif;

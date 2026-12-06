@@ -142,7 +142,7 @@ public sealed class ManuscriptPageTests
     private static MainWindow OpenWith(Guid projectId)
     {
         SettingsService.Remember(settings => settings with { WindowWidth = 1360, WindowHeight = 860, LastProjectId = projectId });
-        var window = new MainWindow { Width = 1360, Height = 860 };
+        var window = new MainWindow { Width = 1360, Height = 860 }.HiddenOnExit();
         window.ShowFromTray();
         Settle(window);
         Assert.IsType<ManuscriptPage>(window.CurrentPage);
