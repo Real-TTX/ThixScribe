@@ -346,7 +346,7 @@ public sealed class AnalysisAndGoalsPageTests
     private static MainWindow Open(double width = 1360, double height = 860)
     {
         SettingsService.Remember(settings => settings with { WindowWidth = width, WindowHeight = height });
-        var window = new MainWindow { Width = width, Height = height };
+        var window = new MainWindow { Width = width, Height = height }.HiddenOnExit();
         window.ShowFromTray();
         window.Width = width;
         window.Height = height;

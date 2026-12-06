@@ -16,8 +16,12 @@
           <!-- ===== General ===== -->
           <TabItem x:Name="GeneralTabItem" Header="Allgemein">
             <StackPanel>
-              <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="ThixScribe startet unsichtbar im Infobereich / in der Menüleiste: Es sichert deine Projekte und erinnert dich an dein Tagesziel.">
+              <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="Mit „Anwendung ins Tray minimieren“ startet ThixScribe unsichtbar im Infobereich / in der Menüleiste, sonst mit seinem Fenster: Es sichert deine Projekte und erinnert dich an dein Tagesziel.">
                 <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Bei der Anmeldung starten" />
+              </mat:MatSettingRow>
+              <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+              <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren">
+                <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
               </mat:MatSettingRow>
               <mat:MatSettingRow Title="Erscheinungsbild">
                 <ComboBox x:Name="ThemeChoice" MinWidth="170" AutomationProperties.Name="Erscheinungsbild">

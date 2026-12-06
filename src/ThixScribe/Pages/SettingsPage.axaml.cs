@@ -50,6 +50,8 @@ public partial class SettingsPage : UserControl
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
         ReminderSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { RemindDailyGoal = ReminderSwitch.IsChecked == true }));
         ReminderTimeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { ReminderMinutes = (6 + Math.Max(0, ReminderTimeChoice.SelectedIndex)) * 60 }));
@@ -95,6 +97,8 @@ public partial class SettingsPage : UserControl
 
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
+            TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
             ReminderSwitch.IsChecked = settings.RemindDailyGoal;
             ReminderTimeChoice.SelectedIndex = Math.Clamp(settings.ReminderMinutes / 60 - 6, 0, 17);

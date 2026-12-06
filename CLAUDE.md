@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixScribe is
 
-Writing software for authors on **Windows and macOS** (desktop app with a window and a tray / menu bar icon), in the spirit of the big
+Writing software for authors on **Windows and macOS** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), in the spirit of the big
 German author programs but our own: **projects** (books) with a **manuscript** of chapters and scenes, the **world** (characters, places,
 items, groups, research notes), a **timeline** on plot lines, a **think board**, a **style analysis** (repetitions, filler words, long
 sentences, passive voice, stock phrases, readability …), **goals** with statistics, the **export** (Word, PDF as Normseite or book page,
@@ -27,7 +27,8 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   on both at once, writing days, the sign-in), the pages rendered headless (`UiTests`: keys, forms, focus mode,
   snapshot, version, tray, colours, the copies; `ManuscriptPageTests`, `OrganizerPageTests`, `TimelinePageTests`, `BoardPageTests`,
   `AnalysisAndGoalsPageTests`) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
-  screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`).
+  screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`); a test's main window
+  only hides where closing it would end ThixScribe (`TestWindows.HiddenOnExit`).
 - **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural size)
   from `SampleProjects` ("Der Leuchtturm von Kerrin") with pinned clock 30.11.2026 14:32, version 1.0.0, computer ANNA-PC: `setup-*`,
   `main-{projects,project,manuscript,focus,organizer,element,timeline,board,analysis,goals,export,settings,writing,cloud,cloud-code,about,folded}`,
@@ -51,8 +52,9 @@ src/ThixScribe.Core     (no UI) models, business layer (static classes), infrast
   Models/              ScribeEntity (Id, ProjectId, CreateDate, UpdateDate, SyncState – the base of every row), Project (+ ProjectStatus, ProjectInput),
                        Manuscript (Chapter, Scene, SceneStatus, SceneDetails, SceneSaveResult), StoryElement (ElementKind, ElementInput, ElementFields:
                        which fields a kind has on which tab), Planning (TimelineEvent, BoardCard, BoardLink, WritingDay), DataPalette (the eight data
-                       colours), AppSettings (+ CloudSettings; the main window WindowX / WindowY / WindowWidth / WindowHeight / WindowMode – MatDesktop's
-                       MatWindowPlacement, only SettingsService.Remember writes it), BusinessException
+                       colours), AppSettings (+ CloudSettings; MinimizeToTray = "Anwendung ins Tray minimieren", off by default; the main window WindowX / WindowY /
+                       WindowWidth / WindowHeight / WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it), InstallerConfig
+                       (SETUP-08: InstallerSwitch, InstallChoices, SetupRequest), BusinessException
   Business/            AccessGuard (every permission check: project exists, archived = read-only, rows only of their own project), ProjectService
                        (+ ProjectTemplates: empty, three acts, hero's journey, seven points, short story), ManuscriptService (outline, chapters and scenes:
                        add, move, split, delete; SaveText with conflict copy when the stored text is not the editor's base; search and replace;
@@ -63,20 +65,30 @@ src/ThixScribe.Core     (no UI) models, business layer (static classes), infrast
                        RoutineService (each minute: due backup, the daily-goal reminder), SampleProjects, DataEvents (one event for every change,
                        local or from the cloud), SyncService (sign-in in the browser / password / ThixLauncher handoff; loop pull -> push -> long
                        poll), ScribeSyncItems (one collection per kind, data = the record's JSON; a scene changed here and elsewhere keeps both
-                       texts), SettingsService, AccessPolicy, AutostartService, InstallService, InstallerOptions, UpdateService, MacAppBundle
+                       texts), SettingsService, AccessPolicy, AutostartService, InstallService, InstallerOptions (installer.json – embedded, and as "installer" in
+                       the update manifest –: desktop shortcut, autostart (off), automatic updates, minimizeToTray (off); --quiet / --update / --configure
+                       with --desktop-shortcut / --autostart / --automatic-updates / --minimize-to-tray =yes|no, a wrong value = exit code 2),
+                       UpdateService, MacAppBundle
   Infrastructure/      ScribeStore (SQLite scribe.db: one table per EntityKind, all of one shape – SyncId, ProjectSyncId, ParentSyncId, Name, SortOrder,
                        Data = JSON, ClientUpdateDate, SyncState + the audit columns; tombstones for the cloud), SettingsStore, TokenStore (DPAPI /
                        Keychain), CloudClient, AppPaths, AppInfo, AppClock (Stamp: whole milliseconds), Log, ProblemReports
   Platform/            FileSystemActions, WindowActivation, Windows/ShellLink, Mac/ObjC, Mac/MacTrash
 src/ThixScribe          (Avalonia app)
   App / Program        start-up, setup mode, single instance, tray, sync, routine (backup, reminder), notifications (TRAY-04), the sample project at
-                       the very first start, AvaloniaEdit's styles, the soft selection of the TreeView (App.axaml)
+                       the very first start, AvaloniaEdit's styles, the soft selection of the TreeView (App.axaml); MainWindow.ExitRequested ends it
+                       like the tray's "Beenden"; a start in the background (--autostart, --tray) stays hidden only with MinimizeToTray on
+  TrayBehavior         "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray, off by default; Title / Description = the words of the setup and
+                       Einstellungen): on, the tray icon is shown and closing the window only hides it; off, no tray icon (ApplyTrayIcon at start and on
+                       SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows) and closing ends ThixScribe.
+                       macOS: ShowInDock = !MinimizeToTray at start, ApplyDock(windowShown) switches the activation policy – in the Dock only while
+                       the window is shown when on, always when off
   MainWindow           starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its default size, maximised or full screen again
                        on the screen where it was – else the primary one – with normal bounds that fit; PlacementChanged → SettingsService.Remember, during the
                        focus mode with the state from before it, never its full screen);
                        MatTitleBar (the open project with its words and today's words in the middle), MatNav: Projekte, Manuskript, Figuren & Welt,
                        Zeitstrahl, Denkbrett, Analyse, Ziele, Exportieren, Einstellungen; foot: cloud state, version = About. Opens a project, tells
-                       every IProjectPage which one, focus mode (full screen, only the text), saves the text before it hides or ends
+                       every IProjectPage which one, focus mode (full screen, only the text), saves the text before it hides or ends; the X, Alt+F4 and the
+                       title bar's close go through CloseToTrayOrExit (on: save, hide, out of the Dock; off: ExitRequested)
   Pages/               ProjectsPage + ProjectForm (list with toolbar and actions; tabs Allgemein | Beschreibung | Ziele | Vorlage), ManuscriptPage
                        (navigator, ScriptEditor, format bar, status bar, SceneInspector, chapter overview as cards, replace in the whole manuscript),
                        OrganizerPage + ElementForm (tabs from ElementFields + Szenen), TimelinePage + TimelineEventForm (tabs Zeitstrahl | Liste;

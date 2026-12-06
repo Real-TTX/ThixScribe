@@ -139,9 +139,10 @@ Fertige Builds liegen unter [Releases](https://github.com/Real-TTX/ThixScribe/re
 - **Windows:** `ThixScribeSetup.exe` installiert ThixScribe ohne Administratorrechte für dein Benutzerkonto nach `%LocalAppData%\Programs\ThixScribe`. Die Exe ist zugleich ihr eigenes Setup: Starten installiert oder aktualisiert, „Installierte Apps“ deinstalliert.
 - **macOS:** `ThixScribe-macOS-arm64.dmg` (Apple Silicon) oder `ThixScribe-macOS-x64.dmg` (Intel) öffnen und ThixScribe in „Programme“ ziehen.
 
-Das Setup bietet einen Autostart bei der Anmeldung an. ThixScribe startet dann unsichtbar im Infobereich beziehungsweise in der Menüleiste, sichert dort deine Projekte und erinnert an das Tagesziel.
+Das Setup fragt nach dem Autostart bei der Anmeldung und nach „Anwendung ins Tray minimieren“, beides ist zunächst aus. Beides lässt sich später unter Einstellungen › Allgemein ändern.
 
-Das Fenster zu schließen versteckt es nur. Ganz beenden geht über „Beenden“ im Symbol.
+- **„Anwendung ins Tray minimieren“ an:** Das Fenster zu schließen versteckt es nur. ThixScribe läuft im Infobereich beziehungsweise in der Menüleiste weiter (auf dem Mac dann ohne Symbol im Dock), sichert dort deine Projekte und erinnert an das Tagesziel. Der Autostart startet es unsichtbar dort. Ganz beenden geht über „Beenden“ im Symbol.
+- **Aus (Standard):** Kein Symbol im Infobereich. Das Fenster zu schließen beendet ThixScribe, und jeder Start, auch der Autostart, öffnet das Fenster.
 
 Ohne Fenster (für Skripte, Intune und Ähnliches):
 
