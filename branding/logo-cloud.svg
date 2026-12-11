@@ -1,27 +1,28 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <!--
-    The cloud tile of ThixScribe (home screen, 48 px and larger): the page and the nib of the app icon with a cloud badge bottom right,
-    so the web app and the desktop app are told apart on a home screen. Maskable: everything important sits inside the safe zone
-    (centre circle of 80 %).
-  -->
+  <!-- ThixScribe: eine leicht gedrehte Manuskriptseite, eine Füllfeder schreibt die letzte Zeile. Icon system (Matthix.Apps proposals/icon-system): main colour #9A5B13. -->
   <defs>
-    <linearGradient id="tile" x1="0" y1="0" x2="0.4" y2="1">
-      <stop offset="0" stop-color="#E9AC52"/>
-      <stop offset="1" stop-color="#9A5B13"/>
+    <linearGradient id="tile" x1="0" y1="0" x2="0.55" y2="1">
+      <stop offset="0" stop-color="#C78452"/>
+      <stop offset="1" stop-color="#844C06"/>
     </linearGradient>
+    <linearGradient id="paper" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#FBEDE2"/>
+    </linearGradient>
+    <filter id="lift" x="-25%" y="-25%" width="150%" height="160%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#341B01" flood-opacity="0.4"/>
+    </filter>
   </defs>
-  <rect x="0" y="0" width="256" height="256" fill="url(#tile)"/>
-  <g transform="rotate(-6 116 126)">
-    <rect x="62" y="56" width="108" height="140" rx="13" fill="#FFFFFF"/>
-    <g stroke="#E6C79A" stroke-width="8" stroke-linecap="round">
-      <path d="M80 88h70"/>
-      <path d="M80 108h58"/>
-    </g>
-    <path d="M80 132c8-8 14 6 22-2s12-6 18 0" fill="none" stroke="#2B2F4A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="256" height="256" fill="url(#tile)"/>
+  <g transform="rotate(-6 116 128)">
+  <rect x="56" y="54" width="118" height="150" rx="16" fill="url(#paper)" filter="url(#lift)"/>
+  <rect x="76" y="80" width="76" height="10" rx="5" fill="#704006" fill-opacity="0.22"/>
+  <rect x="76" y="104" width="64" height="10" rx="5" fill="#704006" fill-opacity="0.22"/>
+  <rect x="76" y="128" width="72" height="10" rx="5" fill="#704006" fill-opacity="0.22"/>
   </g>
-  <g transform="translate(126 142) rotate(38)">
-    <path d="M0 0L-18-50C-20-61-15-70-9-75V-84H9V-75C15-70 20-61 18-50Z" fill="#2B2F4A"/>
-    <circle cx="0" cy="-46" r="5" fill="#FFC857"/>
-  </g>
-  <path d="M150 204h44a22 22 0 0 0 2-43.9 30 30 0 0 0-57.6 6.6A19 19 0 0 0 150 204z" fill="#5E3608" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M78 166C86 152 94 152 98 162C102 172 110 172 116 160" fill="none" stroke="#704006" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M138.5 128.2L156.3 144.2L187.1 110.1L169.3 94Z" fill="#704006" stroke="#704006" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M174.6 88.1L192.5 104.1L201.8 93.7L184 77.7Z" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M126 160L135.2 133.3L151.6 148Z" fill="#704006" stroke="#704006" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M130 155.5L139.4 145.1" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="3" stroke-linecap="round"/>
 </svg>
