@@ -36,10 +36,11 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   every export (also the PDF through Skia), the project file, the token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.5.0): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
-  The menu of the program on macOS (`UseMatAppMenu` in `Program.BuildAvaloniaApp` after the `MacOSPlatformOptions` – Avalonia keeps the last options
-  of a kind –, `MatAppMenu.Install` in `App.Initialize`): "Über ThixScribe" opens Über and "Einstellungen …" (⌘,) Einstellungen of the main window
-  (`App.ShowMainWindow`: shown again when it was hidden).
+- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.5.1): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+  The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in ThixScribe's own `MacOSPlatformOptions` – never `UseMatAppMenu`, Avalonia
+  keeps only the last options of a type –, `MatAppMenu.Install` in `App.Initialize`): "Über ThixScribe" opens Über and "Einstellungen …" (⌘,)
+  Einstellungen of the main window (`App.ShowMainWindow`: shown again when it was hidden), "ThixScribe beenden" (⌘Q) is `ExitApplication` like
+  "Beenden" of the menu bar icon (the window only hides on closing).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` into `branding/png` and `src/ThixScribe/Assets`
   (see branding/README.md). The logo is also in MatCloud (`src/MatCloud/wwwroot/img/apps/thixscribe*`).
 - `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data (its backups go into `<folder>/Sicherungen`).
