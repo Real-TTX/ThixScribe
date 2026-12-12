@@ -25,6 +25,6 @@ Drei Zeilen stehen schon blass auf der Seite. Die dunkle Zeile wird gerade gesch
 cd tools && npm install && node render-icons.js
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich `src/ThixScribe/Assets/*`: `thixscribe.ico`, die
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) und schreibt zusätzlich `src/ThixScribe/Assets/*`: `thixscribe.ico`, die
 Tray-Icons und die Logos. Die macOS-Varianten `png/thixscribe-mac-*.png` lassen den Rand frei, den Apple um die Kachel verlangt;
 `scripts/package-macos.sh` baut daraus das `.icns`. Das Logo liegt außerdem in der MatCloud unter `src/MatCloud/wwwroot/img/apps/thixscribe*`.
