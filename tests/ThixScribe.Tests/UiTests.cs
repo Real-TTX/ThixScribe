@@ -193,6 +193,43 @@ public sealed class UiTests
         }
     }
 
+    [AvaloniaFact]
+    public void The_word_mark_stays_in_the_title_bar_through_minimised_maximised_and_back()
+    {
+        // Up to MatDesktop 0.3.1 the word mark could come back unmeasured after a change of the window state: only the logo showed (2026-12-01).
+        using var data = new TestData();
+        var window = Open();
+        foreach (var state in new[] { WindowState.Maximized, WindowState.Minimized, WindowState.Normal, WindowState.Minimized, WindowState.Maximized, WindowState.Normal })
+        {
+            window.WindowState = state;
+            Settle(window);
+            if (state == WindowState.Minimized)
+            {
+                continue;
+            }
+
+            var mark = Assert.Single(TitleWordMarks(window));
+            Assert.True(mark.IsEffectivelyVisible, $"Wortmarke unsichtbar nach {state}");
+            Assert.True(mark.Bounds.Width > 40 && mark.Bounds.Height > 10, $"Wortmarke {mark.Bounds} nach {state}");
+        }
+
+        var frame = window.CaptureRenderedFrame();
+        Assert.NotNull(frame);
+        if (Environment.GetEnvironmentVariable("THIXSCRIBE_SCREENSHOTS") is { Length: > 0 } folder)
+        {
+            Directory.CreateDirectory(folder);
+            frame.Save(Path.Combine(folder, "title-after-window-states.png"));
+        }
+
+        window.Close();
+    }
+
+    private static List<TextBlock> TitleWordMarks(Window window) =>
+        Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<MatDesktop.MatTitleBar>()
+            .SelectMany(Avalonia.VisualTree.VisualExtensions.GetVisualDescendants).OfType<TextBlock>()
+            .Where(text => text.Inlines?.OfType<Avalonia.Controls.Documents.Run>().FirstOrDefault()?.Text == "Thix")
+            .ToList();
+
     /// <summary>The texts of the word marks of a window: text blocks whose first run is "Thix".</summary>
     private static List<string> WordMarks(Window window) =>
         Avalonia.VisualTree.VisualExtensions.GetVisualDescendants(window).OfType<TextBlock>()
