@@ -178,7 +178,7 @@ MatCloud ist die selbst betriebene Cloud der Thix-Apps. Mit ihr sind deine Proje
 2. **Im Browser anmelden:** ThixScribe zeigt einen Code. Du meldest dich auf der Seite der Cloud an, mit Passwort oder über MatIdentity, und bestätigst den Code.
 3. Oder mit Benutzername und Passwort eines lokalen Kontos. Das Passwort wird nie gespeichert, nur ein Geräte-Token, geschützt über DPAPI unter Windows und den Schlüsselbund unter macOS.
 
-Installiert ThixLauncher ThixScribe, übernimmt ThixScribe dessen Anmeldung.
+Installiert MatLauncher ThixScribe, übernimmt ThixScribe dessen Anmeldung.
 
 **Was abgeglichen wird:** Projekte, Kapitel, Szenen, Figuren und Orte, Ereignisse, Karten und Linien des Denkbretts und die Schreibtage. Die zuletzt gemachte Änderung gewinnt. Gelöschtes verschwindet auf allen Geräten. ThixScribe gleicht im Hintergrund ab, sofort nach dem Speichern. Änderungen anderer Geräte kommen innerhalb von Sekunden an.
 
