@@ -144,6 +144,8 @@ Das Setup fragt nach dem Autostart bei der Anmeldung und nach „Anwendung ins T
 - **„Anwendung ins Tray minimieren“ an:** Das Fenster zu schließen versteckt es nur. ThixScribe läuft im Infobereich beziehungsweise in der Menüleiste weiter (auf dem Mac dann ohne Symbol im Dock), sichert dort deine Projekte und erinnert an das Tagesziel. Der Autostart startet es unsichtbar dort. Ganz beenden geht über „Beenden“ im Symbol.
 - **Aus (Standard):** Kein Symbol im Infobereich. Das Fenster zu schließen beendet ThixScribe, und jeder Start, auch der Autostart, öffnet das Fenster.
 
+Tray-Standard (entschieden 13.12.2026): „Anwendung ins Tray minimieren“ aus, Autostart aus – ThixScribe ist ein gewöhnliches Programm. Der Autostart-Standard gilt nur für Neuinstallationen; ein eingerichteter Autostart bleibt. Auf dem Mac noch ungetestet.
+
 Ohne Fenster (für Skripte, Intune und Ähnliches):
 
 | Befehl | Wirkung |
