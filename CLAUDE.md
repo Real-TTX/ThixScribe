@@ -65,7 +65,7 @@ src/ThixScribe.Core     (no UI) models, business layer (static classes), infrast
                        (findings + numbers, Flesch-Amstad readability), Export/ (ManuscriptDocument, DocxWriter, PdfWriter (Skia), EpubWriter,
                        TextWriters, ExportService), BackupService (.thixscribe project files, import as a copy, automatic backups, keep rule),
                        RoutineService (each minute: due backup, the daily-goal reminder), SampleProjects, DataEvents (one event for every change,
-                       local or from the cloud), SyncService (sign-in in the browser / password / ThixLauncher handoff; loop pull -> push -> long
+                       local or from the cloud), SyncService (sign-in in the browser / password / MatLauncher handoff; loop pull -> push -> long
                        poll), ScribeSyncItems (one collection per kind, data = the record's JSON; a scene changed here and elsewhere keeps both
                        texts), SettingsService, AccessPolicy, AutostartService, InstallService, InstallerOptions, UpdateService, MacAppBundle
   Infrastructure/      ScribeStore (SQLite scribe.db: one table per EntityKind, all of one shape – SyncId, ProjectSyncId, ParentSyncId, Name, SortOrder,
