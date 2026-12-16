@@ -9,7 +9,7 @@ namespace ThixScribe.Core.Business;
 /// </summary>
 public static class TimelineService
 {
-    public const string MainTrack = "Haupthandlung";
+    public static string MainTrack => T("Haupthandlung", "Main plot");
 
     /// <summary>The events of a project in the order of the story.</summary>
     public static List<TimelineEvent> List(Guid projectId) =>
@@ -41,7 +41,7 @@ public static class TimelineService
 
     public static TimelineEvent Update(Guid id, TimelineEventInput input)
     {
-        var (item, project) = AccessGuard.EnsureWritable<TimelineEvent>(id, "Dieses Ereignis");
+        var (item, project) = AccessGuard.EnsureWritable<TimelineEvent>(id, T("Dieses Ereignis", "This event"));
         var updated = Apply(item, input, project.Id) with { UpdateDate = AppClock.Stamp() };
         ScribeStore.Save(updated);
         Changed(project.Id, id);
@@ -50,7 +50,7 @@ public static class TimelineService
 
     public static void Delete(Guid id)
     {
-        var (item, project) = AccessGuard.EnsureWritable<TimelineEvent>(id, "Dieses Ereignis");
+        var (item, project) = AccessGuard.EnsureWritable<TimelineEvent>(id, T("Dieses Ereignis", "This event"));
         ScribeStore.Delete(EntityKind.Event, item.Id, AppClock.Stamp(), SyncService.IsConnected);
         Changed(project.Id, null);
     }
@@ -60,33 +60,33 @@ public static class TimelineService
         var title = (input.Title ?? "").Trim();
         if (title.Length == 0)
         {
-            throw new BusinessException("Bitte gib dem Ereignis einen Titel.", nameof(TimelineEventInput.Title));
+            throw new BusinessException(T("Bitte gib dem Ereignis einen Titel.", "Please give the event a title."), nameof(TimelineEventInput.Title));
         }
 
         if (title.Length > ManuscriptService.MaxTitleLength)
         {
-            throw new BusinessException("Der Titel ist zu lang (höchstens 200 Zeichen).", nameof(TimelineEventInput.Title));
+            throw new BusinessException(T("Der Titel ist zu lang (höchstens 200 Zeichen).", "The title is too long (at most 200 characters)."), nameof(TimelineEventInput.Title));
         }
 
         if (input.Start.Year is < 1 or > 9999)
         {
-            throw new BusinessException("Bitte ein gültiges Datum angeben.", nameof(TimelineEventInput.Start));
+            throw new BusinessException(T("Bitte ein gültiges Datum angeben.", "Please enter a valid date."), nameof(TimelineEventInput.Start));
         }
 
         if (input.DurationMinutes is < 0 or > 60 * 24 * 365 * 100)
         {
-            throw new BusinessException("Diese Dauer ist nicht möglich.", nameof(TimelineEventInput.DurationMinutes));
+            throw new BusinessException(T("Diese Dauer ist nicht möglich.", "This duration is not possible."), nameof(TimelineEventInput.DurationMinutes));
         }
 
         var track = (input.Track ?? "").Trim();
         if (track.Length > 80)
         {
-            throw new BusinessException("Der Handlungsstrang darf höchstens 80 Zeichen haben.", nameof(TimelineEventInput.Track));
+            throw new BusinessException(T("Der Handlungsstrang darf höchstens 80 Zeichen haben.", "A plot line can have at most 80 characters."), nameof(TimelineEventInput.Track));
         }
 
         if (input.ColorIndex is < 0 or > 7)
         {
-            throw new BusinessException("Diese Farbe gibt es nicht.", nameof(TimelineEventInput.ColorIndex));
+            throw new BusinessException(T("Diese Farbe gibt es nicht.", "This color does not exist."), nameof(TimelineEventInput.ColorIndex));
         }
 
         var scenes = ScribeStore.Load<Scene>(projectId).Select(scene => scene.Id).ToHashSet();

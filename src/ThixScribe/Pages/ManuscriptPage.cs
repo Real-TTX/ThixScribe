@@ -32,8 +32,8 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     private readonly ScriptEditor _editor = new();
     private readonly SceneInspector _inspector = new();
     private readonly TreeView _tree = new();
-    private readonly TextBox _search = new() { Watermark = "Szenen und Text durchsuchen" };
-    private readonly ComboBox _statusFilter = new() { ItemsSource = new[] { "Alle Szenen" }.Concat(Enum.GetValues<SceneStatus>().Select(Texts.StatusOf)).ToList(), SelectedIndex = 0 };
+    private readonly TextBox _search = new() { Watermark = T("Szenen und Text durchsuchen", "Search scenes and text") };
+    private readonly ComboBox _statusFilter = new() { ItemsSource = new[] { T("Alle Szenen", "All scenes") }.Concat(Enum.GetValues<SceneStatus>().Select(Texts.StatusOf)).ToList(), SelectedIndex = 0 };
     private readonly TextBlock _projectWords = new();
     private readonly InfoBar _message = new();
     private readonly InfoBar _navigatorMessage = new();
@@ -134,7 +134,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         Content = new Panel { Children = { layout, _emptyState } };
 
         _editor.TextEdited += (_, _) => OnTextEdited();
-        _editor.CaretMoved += (_, _) => _position.Text = $"Zeile {_editor.CaretLine}, Spalte {_editor.CaretColumn}";
+        _editor.CaretMoved += (_, _) => _position.Text = F("Zeile {0}, Spalte {1}", "Line {0}, column {1}", _editor.CaretLine, _editor.CaretColumn);
         _saveTimer.Tick += (_, _) => SaveNow();
         _countTimer.Tick += (_, _) =>
         {
@@ -276,7 +276,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         _editor.IsVisible = false;
         _chapterView.IsVisible = true;
         _chapterTitle.Text = outline.Chapter.Title;
-        _chapterSynopsis.Text = outline.Chapter.Synopsis.Length > 0 ? outline.Chapter.Synopsis : "Noch ohne Zusammenfassung – schreib sie rechts im Inspektor.";
+        _chapterSynopsis.Text = outline.Chapter.Synopsis.Length > 0 ? outline.Chapter.Synopsis : T("Noch ohne Zusammenfassung – schreib sie rechts im Inspektor.", "No summary yet – write it in the inspector on the right.");
         _chapterScenes.ItemsSource = outline.Scenes;
         LoadInspector();
         SelectInTree(chapterId);
@@ -306,7 +306,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
                 _baseText = result.Scene.Text;
                 _savedWordsOfScene = result.Scene.WordCount;
                 _editor.Replace(result.Scene.Text);
-                _message.Show($"Diese Szene wurde inzwischen auf einem anderen Gerät geändert. Dein Text ist nicht verloren: Er liegt als eigene Szene „{copy.Title}“ direkt dahinter.", InfoSeverity.Warning);
+                _message.Show(F("Diese Szene wurde inzwischen auf einem anderen Gerät geändert. Dein Text ist nicht verloren: Er liegt als eigene Szene „{0}“ direkt dahinter.", "This scene was changed on another device in the meantime. Your text is not lost: it is a scene of its own, “{0}”, right after it.", copy.Title), InfoSeverity.Warning);
             }
             else
             {
@@ -315,12 +315,12 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
                 _savedWordsOfScene = result.Scene.WordCount;
             }
 
-            _saveState.Text = "Gespeichert";
+            _saveState.Text = T("Gespeichert", "Saved");
         }
         catch (BusinessException exception)
         {
             _message.Show(exception.Message, InfoSeverity.Error);
-            _saveState.Text = "Nicht gespeichert";
+            _saveState.Text = T("Nicht gespeichert", "Not saved");
         }
     }
 
@@ -352,24 +352,24 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     private void BuildNavigator()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Szenen und Text durchsuchen");
+        AutomationProperties.SetName(_search, T("Szenen und Text durchsuchen", "Search scenes and text"));
         AutomationProperties.SetName(_statusFilter, "Status");
         _search.TextChanged += (_, _) => RefreshOutline();
         _statusFilter.SelectionChanged += (_, _) => RefreshOutline();
         _statusFilter.HorizontalAlignment = HorizontalAlignment.Stretch;
-        AutomationProperties.SetName(_tree, "Kapitel und Szenen");
+        AutomationProperties.SetName(_tree, T("Kapitel und Szenen", "Chapters and scenes"));
         _tree.SelectionChanged += (_, _) => OnTreeSelection();
         _tree.AddHandler(KeyDownEvent, OnTreeKeyDown, RoutingStrategies.Tunnel);
 
-        Configure(_addChapter, "plus", "Kapitel", "Neues Kapitel", $"{Ui.CommandKey.Name}+Umschalt+N");
+        Configure(_addChapter, "plus", T("Kapitel", "Chapter"), T("Neues Kapitel", "New chapter"), F("{0}+Umschalt+N", "{0}+Shift+N", Ui.CommandKey.Name));
         _addChapter.Click += (_, _) => AddChapter();
-        Configure(_addScene, "plus", "Szene", "Neue Szene", $"{Ui.CommandKey.Name}+N");
+        Configure(_addScene, "plus", T("Szene", "Scene"), T("Neue Szene", "New scene"), $"{Ui.CommandKey.Name}+N");
         _addScene.Click += (_, _) => AddScene();
-        Configure(_moveUp, "arrow-up", null, "Nach oben", "Alt+↑");
+        Configure(_moveUp, "arrow-up", null, T("Nach oben", "Move up"), "Alt+↑");
         _moveUp.Click += (_, _) => Move(-1);
-        Configure(_moveDown, "arrow-down", null, "Nach unten", "Alt+↓");
+        Configure(_moveDown, "arrow-down", null, T("Nach unten", "Move down"), "Alt+↓");
         _moveDown.Click += (_, _) => Move(1);
-        Configure(_delete, "trash", null, "Löschen", "Entf");
+        Configure(_delete, "trash", null, T("Löschen", "Delete"), T("Entf", "Del"));
         _delete.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_delete, true);
         _delete.Click += async (_, _) => await DeleteSelectedAsync();
@@ -380,7 +380,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         _projectWords.VerticalAlignment = VerticalAlignment.Center;
         DockPanel.SetDock(_projectWords, Dock.Right);
         header.Children.Add(_projectWords);
-        header.Children.Add(new TextBlock { Text = "Manuskript", FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg });
+        header.Children.Add(new TextBlock { Text = T("Manuskript", "Manuscript"), FontWeight = FontWeight.SemiBold, FontSize = MatTokens.Type.FsLg });
 
         var actions = new ActionBar { Spacing = 6, Separation = 18, Children = { _addChapter, _addScene, _moveUp, _moveDown, _delete } };
         var panel = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(14, 14, 10, 12) };
@@ -407,31 +407,31 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
     private Control BuildFormatBar()
     {
-        Configure(_bold, null, "B", "Fett", $"{Ui.CommandKey.Name}+B");
+        Configure(_bold, null, "B", T("Fett", "Bold"), $"{Ui.CommandKey.Name}+B");
         ((TextBlock)((IconLabel)_bold.Content!).Children.OfType<TextBlock>().First()).FontWeight = FontWeight.Bold;
         _bold.Click += (_, _) => _editor.ToggleEmphasis("**");
-        Configure(_italic, null, "I", "Kursiv", $"{Ui.CommandKey.Name}+I");
+        Configure(_italic, null, "I", T("Kursiv", "Italic"), $"{Ui.CommandKey.Name}+I");
         ((TextBlock)((IconLabel)_italic.Content!).Children.OfType<TextBlock>().First()).FontStyle = FontStyle.Italic;
         _italic.Click += (_, _) => _editor.ToggleEmphasis("*");
-        Configure(_separator, "minus", null, "Szenentrenner * * * einfügen", null);
+        Configure(_separator, "minus", null, T("Szenentrenner * * * einfügen", "Insert scene break * * *"), null);
         _separator.Click += (_, _) => _editor.InsertSeparator();
         var find = new Button();
-        Configure(find, "search", null, "In dieser Szene suchen", $"{Ui.CommandKey.Name}+F");
+        Configure(find, "search", null, T("In dieser Szene suchen", "Search in this scene"), $"{Ui.CommandKey.Name}+F");
         find.Click += (_, _) => _editor.OpenSearch();
         var replace = new Button();
-        Configure(replace, "refresh", null, "Im ganzen Manuskript suchen und ersetzen", null);
+        Configure(replace, "refresh", null, T("Im ganzen Manuskript suchen und ersetzen", "Search and replace in the whole manuscript"), null);
         replace.Flyout = BuildReplaceFlyout();
-        Configure(_split, "layers", null, "Szene am Cursor teilen", null);
+        Configure(_split, "layers", null, T("Szene am Cursor teilen", "Split the scene at the cursor"), null);
         _split.Click += (_, _) => SplitScene();
 
-        Configure(_markStyle, "sparkles", null, "Stilhinweise im Text markieren", null);
+        Configure(_markStyle, "sparkles", null, T("Stilhinweise im Text markieren", "Mark style findings in the text"), null);
         _markStyle.Click += (_, _) => ApplyToggle(settings => settings with { MarkStyleWhileWriting = !settings.MarkStyleWhileWriting });
-        Configure(_typewriter, "type", null, "Schreibmaschinenmodus: die Zeile mit dem Cursor bleibt in der Mitte", null);
+        Configure(_typewriter, "type", null, T("Schreibmaschinenmodus: die Zeile mit dem Cursor bleibt in der Mitte", "Typewriter scrolling: the line with the cursor stays in the middle"), null);
         _typewriter.Click += (_, _) => ApplyToggle(settings => settings with { TypewriterScrolling = !settings.TypewriterScrolling });
-        Configure(_inspectorToggle, "sidebar", null, "Inspektor ein- und ausblenden", $"{Ui.CommandKey.Name}+Umschalt+I");
+        Configure(_inspectorToggle, "sidebar", null, T("Inspektor ein- und ausblenden", "Show or hide the inspector"), F("{0}+Umschalt+I", "{0}+Shift+I", Ui.CommandKey.Name));
         _inspectorToggle.Click += (_, _) => ToggleInspector(!_inspectorPanel.IsVisible);
         var focus = new Button();
-        Configure(focus, "eye", null, "Fokusmodus: nur der Text", $"F11 oder {Ui.CommandKey.Name}+Umschalt+F");
+        Configure(focus, "eye", null, T("Fokusmodus: nur der Text", "Focus mode: only the text"), F("F11 oder {0}+Umschalt+F", "F11 or {0}+Shift+F", Ui.CommandKey.Name));
         focus.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.EnterFocusMode();
 
         var bar = new WrapPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(12, 6, 12, 6) };
@@ -448,18 +448,18 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
     private Flyout BuildReplaceFlyout()
     {
-        var find = new TextBox { Watermark = "Suchen nach", Width = 280 };
-        var replacement = new TextBox { Watermark = "Ersetzen durch", Width = 280 };
-        var matchCase = new CheckBox { Content = "Groß-/Kleinschreibung beachten" };
-        var wholeWord = new CheckBox { Content = "Nur ganze Wörter" };
+        var find = new TextBox { Watermark = T("Suchen nach", "Search for"), Width = 280 };
+        var replacement = new TextBox { Watermark = T("Ersetzen durch", "Replace with"), Width = 280 };
+        var matchCase = new CheckBox { Content = T("Groß-/Kleinschreibung beachten", "Match case") };
+        var wholeWord = new CheckBox { Content = T("Nur ganze Wörter", "Whole words only") };
         var result = new TextBlock { TextWrapping = TextWrapping.Wrap, MaxWidth = 280 }.Themed("MatText.Muted");
         var flyout = new Flyout { Placement = PlacementMode.BottomEdgeAlignedLeft };
-        var replaceAll = new Button { Content = new IconLabel { Icon = "refresh", Text = "Alle ersetzen" } }.Themed("MatButton.Primary");
+        var replaceAll = new Button { Content = new IconLabel { Icon = "refresh", Text = T("Alle ersetzen", "Replace all") } }.Themed("MatButton.Primary");
         replaceAll.Click += async (_, _) =>
         {
             if (_projectId is not { } projectId || string.IsNullOrEmpty(find.Text))
             {
-                result.Text = "Bitte gib an, was ersetzt werden soll.";
+                result.Text = T("Bitte gib an, was ersetzt werden soll.", "Please enter what should be replaced.");
                 return;
             }
 
@@ -467,13 +467,15 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
             var hits = ManuscriptService.Search(projectId, find.Text, matchCase.IsChecked == true, wholeWord.IsChecked == true, limit: 100_000).Count;
             if (hits == 0)
             {
-                result.Text = $"„{find.Text}“ kommt im Manuskript nicht vor.";
+                result.Text = F("„{0}“ kommt im Manuskript nicht vor.", "“{0}” does not occur in the manuscript.", find.Text);
                 return;
             }
 
             flyout.Hide();
-            if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Im ganzen Manuskript ersetzen?",
-                    $"„{find.Text}“ wird {hits}-mal durch „{replacement.Text}“ ersetzt – in allen Szenen.", "Ersetzen"))
+            var question = hits == 1 && !IsGerman
+                ? $"“{find.Text}” is replaced once with “{replacement.Text}” – in all scenes."
+                : F("„{0}“ wird {1}-mal durch „{2}“ ersetzt – in allen Szenen.", "“{0}” is replaced {1} times with “{2}” – in all scenes.", find.Text, hits, replacement.Text);
+            if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Im ganzen Manuskript ersetzen?", "Replace in the whole manuscript?"), question, T("Ersetzen", "Replace")))
             {
                 return;
             }
@@ -482,7 +484,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
             {
                 var count = ManuscriptService.ReplaceAll(projectId, find.Text, replacement.Text ?? "", matchCase.IsChecked == true, wholeWord.IsChecked == true);
                 ReloadCurrentScene();
-                _message.Show($"{count}-mal ersetzt.", InfoSeverity.Success);
+                _message.Show(count == 1 ? T("1-mal ersetzt.", "Replaced once.") : F("{0}-mal ersetzt.", "Replaced {0} times.", count), InfoSeverity.Success);
             }
             catch (BusinessException exception)
             {
@@ -531,7 +533,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         _chapterSynopsis.Themed("MatText.Muted");
         _chapterScenes.Theme = Ui.Theme("MatList");
         _chapterScenes.ItemContainerTheme = Ui.Theme("MatCardRow");
-        AutomationProperties.SetName(_chapterScenes, "Szenen des Kapitels");
+        AutomationProperties.SetName(_chapterScenes, T("Szenen des Kapitels", "Scenes of the chapter"));
         _chapterScenes.ItemTemplate = new FuncDataTemplate<Scene>((scene, _) => scene is null ? new Panel() : SceneCard(scene), supportsRecycling: false);
         _chapterScenes.DoubleTapped += (_, _) =>
         {
@@ -549,7 +551,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
 
-        var open = new Button { Content = new IconLabel { Icon = "file-text", Text = "Szene öffnen" } }.Themed("MatButton.Primary");
+        var open = new Button { Content = new IconLabel { Icon = "file-text", Text = T("Szene öffnen", "Open scene") } }.Themed("MatButton.Primary");
         open.Click += (_, _) =>
         {
             if (_chapterScenes.SelectedItem is Scene scene)
@@ -557,7 +559,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
                 OpenScene(scene.Id);
             }
         };
-        var add = new Button { Content = new IconLabel { Icon = "plus", Text = "Neue Szene" } };
+        var add = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neue Szene", "New scene") } };
         add.Click += (_, _) => AddScene();
         var grid = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 16) };
         grid.Children.Add(_chapterTitle);
@@ -575,7 +577,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
     private Control BuildEmptyState()
     {
-        var open = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" }, HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatButton.Primary");
+        var open = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") }, HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatButton.Primary");
         open.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         var panel = new StackPanel
         {
@@ -585,8 +587,8 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
             Children =
             {
                 new MatIcon { Icon = "file-text", Size = 40, HorizontalAlignment = HorizontalAlignment.Center }.Use(MatIcon.ForegroundProperty, "Mat.TextFaint"),
-                new TextBlock { Text = "Kein Projekt geöffnet", HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
-                new TextBlock { Text = "Öffne ein Projekt oder lege ein neues an, um zu schreiben.", HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.Muted"),
+                new TextBlock { Text = T("Kein Projekt geöffnet", "No project open"), HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
+                new TextBlock { Text = T("Öffne ein Projekt oder lege ein neues an, um zu schreiben.", "Open a project or create a new one to write."), HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.Muted"),
                 open,
             },
         };
@@ -608,7 +610,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         var text = new StackPanel { Spacing = 3, Children = { title } };
         text.Children.Add(new TextBlock
         {
-            Text = scene.Synopsis.Length > 0 ? scene.Synopsis : scene.Text.Length > 0 ? Preview(scene.Text) : "Noch leer.",
+            Text = scene.Synopsis.Length > 0 ? scene.Synopsis : scene.Text.Length > 0 ? Preview(scene.Text) : T("Noch leer.", "Empty so far."),
             TextWrapping = TextWrapping.Wrap,
             MaxLines = 2,
             TextTrimming = TextTrimming.CharacterEllipsis,
@@ -679,7 +681,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
 
         _isDirty = true;
         _typedThisMinute = true;
-        _saveState.Text = "Ungespeicherte Änderungen";
+        _saveState.Text = T("Ungespeicherte Änderungen", "Unsaved changes");
         _saveTimer.Stop();
         _saveTimer.Start();
         _countTimer.Stop();
@@ -748,7 +750,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         else if (change.Kind == EntityKind.Scene && change.IsRemote && _scene is { } open && ManuscriptService.GetScene(open.Id) is null)
         {
             // the open scene was deleted on another device: its text stays in the editor until another scene opens
-            _message.Show("Diese Szene wurde auf einem anderen Gerät gelöscht.", InfoSeverity.Warning);
+            _message.Show(T("Diese Szene wurde auf einem anderen Gerät gelöscht.", "This scene was deleted on another device."), InfoSeverity.Warning);
         }
 
         if (change.Kind == EntityKind.Element)
@@ -871,7 +873,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         _navigatorMessage.IsVisible = false;
         if (items.Count == 0)
         {
-            _navigatorMessage.Show(query.Length > 0 || status is not null ? "Keine Szene passt zur Suche." : "Noch kein Kapitel – lege mit „Kapitel“ eines an.", InfoSeverity.Info);
+            _navigatorMessage.Show(query.Length > 0 || status is not null ? T("Keine Szene passt zur Suche.", "No scene matches the search.") : T("Noch kein Kapitel – lege mit „Kapitel“ eines an.", "No chapter yet – add one with “Chapter”."), InfoSeverity.Info);
         }
 
         var words = _outline.Sum(chapter => chapter.WordCount);
@@ -945,32 +947,32 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     {
         ItemsSource = new Control[]
         {
-            MenuItem("Neue Szene in diesem Kapitel", () => AddScene(chapter.Id)),
-            MenuItem("Neues Kapitel danach", () => AddChapter(chapter.Id)),
-            MenuItem("Umbenennen", () =>
+            MenuItem(T("Neue Szene in diesem Kapitel", "New scene in this chapter"), () => AddScene(chapter.Id)),
+            MenuItem(T("Neues Kapitel danach", "New chapter after it"), () => AddChapter(chapter.Id)),
+            MenuItem(T("Umbenennen", "Rename"), () =>
             {
                 OpenChapter(chapter.Id);
                 _inspector.Tabs.SelectedIndex = 1;
             }),
             new Separator(),
-            MenuItem("Nach oben", () => MoveChapter(chapter.Id, -1)),
-            MenuItem("Nach unten", () => MoveChapter(chapter.Id, 1)),
+            MenuItem(T("Nach oben", "Move up"), () => MoveChapter(chapter.Id, -1)),
+            MenuItem(T("Nach unten", "Move down"), () => MoveChapter(chapter.Id, 1)),
             new Separator(),
-            MenuItem("Kapitel löschen …", () => _ = DeleteChapterAsync(chapter)),
+            MenuItem(T("Kapitel löschen …", "Delete chapter …"), () => _ = DeleteChapterAsync(chapter)),
         },
     };
 
     private ContextMenu SceneMenu(Scene scene)
     {
-        var moveTo = new MenuItem { Header = "In Kapitel verschieben" };
+        var moveTo = new MenuItem { Header = T("In Kapitel verschieben", "Move to chapter") };
         moveTo.ItemsSource = _outline.Where(chapter => chapter.Chapter.Id != scene.ChapterId && chapter.Chapter.Id != Guid.Empty)
             .Select(chapter => MenuItem(chapter.Chapter.Title, () => MoveSceneTo(scene.Id, chapter.Chapter.Id))).ToList();
         return new ContextMenu
         {
             ItemsSource = new Control[]
             {
-                MenuItem("Neue Szene danach", () => AddScene(scene.ChapterId, scene.Id)),
-                MenuItem("Umbenennen", () =>
+                MenuItem(T("Neue Szene danach", "New scene after it"), () => AddScene(scene.ChapterId, scene.Id)),
+                MenuItem(T("Umbenennen", "Rename"), () =>
                 {
                     OpenScene(scene.Id);
                     ToggleInspector(true);
@@ -979,11 +981,11 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
                     _inspector.TitleBox.SelectAll();
                 }),
                 new Separator(),
-                MenuItem("Nach oben", () => MoveScene(scene, -1)),
-                MenuItem("Nach unten", () => MoveScene(scene, 1)),
+                MenuItem(T("Nach oben", "Move up"), () => MoveScene(scene, -1)),
+                MenuItem(T("Nach unten", "Move down"), () => MoveScene(scene, 1)),
                 moveTo,
                 new Separator(),
-                MenuItem("Szene löschen …", () => _ = DeleteSceneAsync(scene)),
+                MenuItem(T("Szene löschen …", "Delete scene …"), () => _ = DeleteSceneAsync(scene)),
             },
         };
     }
@@ -1168,20 +1170,20 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
         var today = GoalService.Today(_project.Id) + unsaved;
 
         _sceneWords.IsVisible = _scene is not null;
-        _sceneWords.Text = _scene is { TargetWords: > 0 } target ? $"Szene: {TextStatistics.Format(sceneWords)} / {TextStatistics.Format(target.TargetWords)}" : $"Szene: {Texts.Words(sceneWords)}";
-        _chapterWords.Text = $"Kapitel: {TextStatistics.Format(chapterWords)}";
-        _bookWords.Text = _project.TargetWords > 0 ? $"Buch: {TextStatistics.Format(bookWords)} / {TextStatistics.Format(_project.TargetWords)}" : $"Buch: {TextStatistics.Format(bookWords)}";
-        _todayWords.Text = _project.DailyGoal > 0 ? $"Heute: {TextStatistics.Format(Math.Max(0, today))} / {TextStatistics.Format(_project.DailyGoal)}" : $"Heute: {TextStatistics.Format(Math.Max(0, today))}";
+        _sceneWords.Text = _scene is { TargetWords: > 0 } target ? F("Szene: {0} / {1}", "Scene: {0} / {1}", TextStatistics.Format(sceneWords), TextStatistics.Format(target.TargetWords)) : F("Szene: {0}", "Scene: {0}", Texts.Words(sceneWords));
+        _chapterWords.Text = F("Kapitel: {0}", "Chapter: {0}", TextStatistics.Format(chapterWords));
+        _bookWords.Text = _project.TargetWords > 0 ? F("Buch: {0} / {1}", "Book: {0} / {1}", TextStatistics.Format(bookWords), TextStatistics.Format(_project.TargetWords)) : F("Buch: {0}", "Book: {0}", TextStatistics.Format(bookWords));
+        _todayWords.Text = _project.DailyGoal > 0 ? F("Heute: {0} / {1}", "Today: {0} / {1}", TextStatistics.Format(Math.Max(0, today)), TextStatistics.Format(_project.DailyGoal)) : F("Heute: {0}", "Today: {0}", TextStatistics.Format(Math.Max(0, today)));
         _todayProgress.IsVisible = _project.DailyGoal > 0;
         _todayProgress.Value = _project.DailyGoal > 0 ? Math.Clamp(Math.Max(0, today) / (double)_project.DailyGoal, 0, 1) : 0;
-        ToolTip.SetTip(_todayWords, _project.DailyGoal > 0 && today >= _project.DailyGoal ? "Tagesziel erreicht!" : "Netto geschriebene Wörter heute (alle Geräte)");
+        ToolTip.SetTip(_todayWords, _project.DailyGoal > 0 && today >= _project.DailyGoal ? T("Tagesziel erreicht!", "Daily goal reached!") : T("Netto geschriebene Wörter heute (alle Geräte)", "Net words written today (all devices)"));
         var minutes = Math.Max(1, (int)Math.Round(sceneWords / 230.0));
-        _readingTime.Text = _scene is null ? "" : $"Lesezeit ca. {minutes} Min.";
+        _readingTime.Text = _scene is null ? "" : F("Lesezeit ca. {0} Min.", "Reading time about {0} min", minutes);
         _readingTime.IsVisible = _scene is not null && !_isFocusMode;
         _position.IsVisible = _scene is not null && !_isFocusMode;
         if (!_isDirty)
         {
-            _saveState.Text = _scene is null ? "" : IsReadOnly ? "Schreibgeschützt" : "Gespeichert";
+            _saveState.Text = _scene is null ? "" : IsReadOnly ? T("Schreibgeschützt", "Read only") : T("Gespeichert", "Saved");
         }
 
         RefreshDetected();
@@ -1206,7 +1208,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     {
         if (_project is { IsArchived: true })
         {
-            _message.Show($"„{_project.Title}“ ist archiviert: lesen, exportieren und analysieren geht, ändern nicht. Den Status änderst du unter Projekte › Bearbeiten.", InfoSeverity.Info);
+            _message.Show(F("„{0}“ ist archiviert: lesen, exportieren und analysieren geht, ändern nicht. Den Status änderst du unter Projekte › Bearbeiten.", "“{0}” is archived: reading, exporting and analyzing work, changing does not. You change the status under Projects › Edit.", _project.Title), InfoSeverity.Info);
         }
     }
 
@@ -1349,7 +1351,7 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
             var tail = ManuscriptService.SplitScene(scene.Id, _editor.CaretOffset);
             ReloadCurrentScene();
             OpenScene(tail.Id);
-            _message.Show($"Die Szene wurde am Cursor geteilt: Der Rest steht jetzt in „{tail.Title}“.", InfoSeverity.Success);
+            _message.Show(F("Die Szene wurde am Cursor geteilt: Der Rest steht jetzt in „{0}“.", "The scene was split at the cursor: the rest is now in “{0}”.", tail.Title), InfoSeverity.Success);
         });
     }
 
@@ -1368,9 +1370,10 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     private async Task DeleteSceneAsync(Scene scene)
     {
         var words = scene.Id == _scene?.Id ? TextStatistics.CountWords(_editor.Text) : scene.WordCount;
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Szene löschen?",
-                $"„{scene.Title}“ mit {Texts.Words(words)} wird gelöscht – mit der Cloud auf all deinen Computern. Eine Sicherung hast du unter Einstellungen › Sicherung.",
-                "Löschen", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Szene löschen?", "Delete scene?"),
+                F("„{0}“ mit {1} wird gelöscht – mit der Cloud auf all deinen Computern. Eine Sicherung hast du unter Einstellungen › Sicherung.",
+                    "“{0}” with {1} is deleted – with the cloud on all your computers. You have a backup under Settings › Backup.", scene.Title, Texts.Words(words)),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -1402,9 +1405,11 @@ public sealed class ManuscriptPage : UserControl, IProjectPage
     {
         var outline = _outline.FirstOrDefault(candidate => candidate.Chapter.Id == chapter.Id);
         var scenes = outline?.Scenes.Count ?? 0;
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Kapitel löschen?",
-                $"„{chapter.Title}“ mit {scenes} {(scenes == 1 ? "Szene" : "Szenen")} und {Texts.Words(outline?.WordCount ?? 0)} wird gelöscht – mit der Cloud auf all deinen Computern.",
-                "Löschen", isDestructive: true))
+        var sceneText = scenes == 1 ? T("1 Szene", "1 scene") : F("{0} Szenen", "{0} scenes", scenes);
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Kapitel löschen?", "Delete chapter?"),
+                F("„{0}“ mit {1} und {2} wird gelöscht – mit der Cloud auf all deinen Computern.",
+                    "“{0}” with {1} and {2} is deleted – with the cloud on all your computers.", chapter.Title, sceneText, Texts.Words(outline?.WordCount ?? 0)),
+                T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }

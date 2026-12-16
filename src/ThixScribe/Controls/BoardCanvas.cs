@@ -105,7 +105,7 @@ public sealed class BoardCanvas : Control, ICustomHitTest
         Focusable = true;
         ClipToBounds = true;
         FocusAdorner = null;
-        AutomationProperties.SetName(this, "Denkbrett");
+        AutomationProperties.SetName(this, T("Denkbrett", "Think board"));
         _live = new BoardLayer(RenderLive);
         _world.RenderTransform = _transform;
         _world.Children.Add(_live);
@@ -389,7 +389,7 @@ public sealed class BoardCanvas : Control, ICustomHitTest
         var name = _cardsById.TryGetValue(card.Id, out var view) && view.Element is { } element ? element.Name : card.Text.ReplaceLineEndings(" ").Trim();
         if (name.Length == 0)
         {
-            return "Leere Karte";
+            return T("Leere Karte", "Empty card");
         }
 
         return name.Length > 40 ? name[..39].TrimEnd() + "…" : name;
@@ -1030,13 +1030,13 @@ public sealed class BoardCanvas : Control, ICustomHitTest
         _editor.AcceptsReturn = true;
         _editor.TextWrapping = TextWrapping.Wrap;
         _editor.MaxLength = BoardService.MaxTextLength;
-        _editor.Watermark = view.Element is null ? "Ein Gedanke, eine Frage, eine Idee …" : "Notiz zu " + view.Element.Name;
+        _editor.Watermark = view.Element is null ? T("Ein Gedanke, eine Frage, eine Idee …", "A thought, a question, an idea …") : F("Notiz zu {0}", "Note on {0}", view.Element.Name);
         _editor.FontSize = MatTokens.Type.FsMd;
         _editor.Padding = new Thickness(CardPadding - 1, EdgeThickness + CardPaddingTop - 1, CardPadding - 1, CardPaddingBottom - 1);
         _editor.Width = view.Width;
         _editor.MinHeight = view.Height;
         _editor.Text = view.Card.Text;
-        AutomationProperties.SetName(_editor, "Text der Karte");
+        AutomationProperties.SetName(_editor, T("Text der Karte", "Text of the card"));
         ShowEditor(view.X, view.Y);
     }
 
@@ -1052,13 +1052,13 @@ public sealed class BoardCanvas : Control, ICustomHitTest
         _editor.AcceptsReturn = false;
         _editor.TextWrapping = TextWrapping.NoWrap;
         _editor.MaxLength = 60;
-        _editor.Watermark = "Beschriftung (optional)";
+        _editor.Watermark = T("Beschriftung (optional)", "Label (optional)");
         _editor.FontSize = MatTokens.Type.FsSm;
         _editor.ClearValue(TextBox.PaddingProperty);
         _editor.Width = 190;
         _editor.MinHeight = 0;
         _editor.Text = link.Link.Label;
-        AutomationProperties.SetName(_editor, "Beschriftung der Linie");
+        AutomationProperties.SetName(_editor, T("Beschriftung der Linie", "Label of the link"));
         var middle = ShapeOf(link).Middle;
         ShowEditor(middle.X - 95, middle.Y - 16);
     }
@@ -1453,7 +1453,7 @@ public sealed class BoardCanvas : Control, ICustomHitTest
             view.Body = showText
                 ? new TextLayout(text, look.Regular, MatTokens.Type.FsMd, look.Text, textWrapping: TextWrapping.Wrap, textTrimming: TextTrimming.WordEllipsis,
                     maxWidth: inner, maxLines: MaxTextLines)
-                : new TextLayout("Doppelklick zum Schreiben", look.Italic, MatTokens.Type.FsMd, look.TextFaint, textWrapping: TextWrapping.Wrap, maxWidth: inner);
+                : new TextLayout(T("Doppelklick zum Schreiben", "Double-click to write"), look.Italic, MatTokens.Type.FsMd, look.TextFaint, textWrapping: TextWrapping.Wrap, maxWidth: inner);
             height += view.Body.Height;
         }
 

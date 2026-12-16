@@ -106,5 +106,5 @@ public sealed record ManuscriptDocument(string Title, string Subtitle, string Au
     }
 
     /// <summary>The words rounded as publishers like them on a title page: "ca. 87.500 Wörter".</summary>
-    public string RoundedWords => Words < 1000 ? $"{Words} Wörter" : $"ca. {TextStatistics.Format((int)(Math.Round(Words / 500.0) * 500))} Wörter";
+    public string RoundedWords => Words < 1000 ? $"{Words} Wörter" : $"ca. {TextStatistics.FormatGerman((int)(Math.Round(Words / 500.0) * 500))} Wörter";
 }

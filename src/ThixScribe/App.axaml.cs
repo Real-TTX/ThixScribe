@@ -106,7 +106,9 @@ public partial class App : Application
     {
         if (await Task.Run(() => SyncService.ConnectFromLauncherAsync()) is { } account)
         {
-            Ui.Post(() => _trayIcon?.ShowNotification("Mit der MatCloud verbunden", $"ThixScribe gleicht deine Projekte jetzt mit der MatCloud ab (Konto {account}, angemeldet von MatLauncher)."));
+            Ui.Post(() => _trayIcon?.ShowNotification(T("Mit der MatCloud verbunden", "Connected to MatCloud"),
+                F("ThixScribe gleicht deine Projekte jetzt mit der MatCloud ab (Konto {0}, angemeldet von MatLauncher).",
+                    "ThixScribe now syncs your projects with MatCloud (account {0}, signed in by MatLauncher).", account)));
         }
     }
 
@@ -160,14 +162,17 @@ public partial class App : Application
             _trayIcon?.SetUpdateAvailable(result.IsUpdateAvailable);
             if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && !SettingsService.Get().InstallUpdatesAutomatically)
             {
-                _trayIcon?.ShowNotification("Update verfügbar", $"ThixScribe {manifest.Version} kann installiert werden (Einstellungen › Updates).");
+                _trayIcon?.ShowNotification(T("Update verfügbar", "Update available"),
+                    F("ThixScribe {0} kann installiert werden (Einstellungen › Updates).", "ThixScribe {0} can be installed (Settings › Updates).", manifest.Version));
             }
         };
         UpdateCoordinator.Start();
 
         // The daily goal is not reached yet at the time of the reminder (TRAY-04: ThixScribe says it by itself).
-        RoutineService.ReminderDue += (_, reminder) => Ui.Post(() => _trayIcon?.ShowNotification("Tagesziel",
-            $"„{reminder.Project.Title}“: heute {TextStatistics.Format(Math.Max(0, reminder.Today))} von {TextStatistics.Format(reminder.Goal)} Wörtern. Noch {TextStatistics.Format(reminder.Goal - Math.Max(0, reminder.Today))} – los geht's!",
+        RoutineService.ReminderDue += (_, reminder) => Ui.Post(() => _trayIcon?.ShowNotification(T("Tagesziel", "Daily goal"),
+            F("„{0}“: heute {1} von {2} Wörtern. Noch {3} – los geht's!", "“{0}”: {1} of {2} words today. {3} to go – let’s get going!",
+                reminder.Project.Title, TextStatistics.Format(Math.Max(0, reminder.Today)), TextStatistics.Format(reminder.Goal),
+                TextStatistics.Format(reminder.Goal - Math.Max(0, reminder.Today))),
             navigate: window => window.ShowManuscript(reminder.Project.Id)));
 
         // After sleep, a network change or a new Wi-Fi the cloud is asked at once.
@@ -443,6 +448,7 @@ public partial class App : Application
             return;
         }
 
-        _trayIcon?.ShowNotification("Unerwarteter Fehler", $"{e.Exception.Message} – Details im Protokoll ({AppPaths.LogDirectory}).", isWarning: true);
+        _trayIcon?.ShowNotification(T("Unerwarteter Fehler", "Unexpected error"),
+            F("{0} – Details im Protokoll ({1}).", "{0} – details in the log ({1}).", e.Exception.Message, AppPaths.LogDirectory), isWarning: true);
     }
 }

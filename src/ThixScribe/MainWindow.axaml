@@ -20,7 +20,7 @@
       <mat:MatTitleBar.Center>
         <!-- The open project: always in sight; a click leads to the projects -->
         <Button x:Name="ProjectButton" Theme="{StaticResource MatButton.Ghost}" HorizontalAlignment="Center" Click="OnProjectButtonClick"
-                AutomationProperties.Name="Offenes Projekt">
+                AutomationProperties.Name="{mat:T Offenes Projekt, Open project}">
           <StackPanel Orientation="Horizontal" Spacing="10">
             <mat:MatIcon Icon="book" Size="16" VerticalAlignment="Center" />
             <TextBlock x:Name="ProjectTitle" VerticalAlignment="Center" FontWeight="SemiBold" MaxWidth="380" TextTrimming="CharacterEllipsis" />

@@ -70,8 +70,8 @@ public static partial class StyleAnalyzer
         var findings = new List<StyleFinding>();
 
         FindRepetitions(words, findings);
-        FindWords(words, FillerWords, FindingKind.FillerWord, word => $"Füllwort „{word}“: Braucht der Satz es?", findings);
-        FindWords(words, WeakVerbs, FindingKind.WeakVerb, word => $"Schwaches Verb „{word}“: Gibt es ein genaueres?", findings);
+        FindWords(words, FillerWords, FindingKind.FillerWord, word => F("Füllwort „{0}“: Braucht der Satz es?", "Filler word “{0}”: does the sentence need it?", word), findings);
+        FindWords(words, WeakVerbs, FindingKind.WeakVerb, word => F("Schwaches Verb „{0}“: Gibt es ein genaueres?", "Weak verb “{0}”: is there a more precise one?", word), findings);
         FindSentences(text, sentences, findings);
         FindPhrases(text, findings);
         FindDoubledWords(text, words, findings);
@@ -117,43 +117,43 @@ public static partial class StyleAnalyzer
     /// <summary>"Wortwiederholung", "Füllwort" …</summary>
     public static string NameOf(FindingKind kind) => kind switch
     {
-        FindingKind.Repetition => "Wortwiederholung",
-        FindingKind.FillerWord => "Füllwort",
-        FindingKind.LongSentence => "Langer Satz",
-        FindingKind.Passive => "Passiv",
-        FindingKind.WeakVerb => "Schwaches Verb",
-        FindingKind.StockPhrase => "Floskel",
-        FindingKind.NominalStyle => "Nominalstil",
-        FindingKind.SameStart => "Gleicher Satzanfang",
-        FindingKind.DoubledWord => "Doppeltes Wort",
-        _ => "Typografie",
+        FindingKind.Repetition => T("Wortwiederholung", "Repetition"),
+        FindingKind.FillerWord => T("Füllwort", "Filler word"),
+        FindingKind.LongSentence => T("Langer Satz", "Long sentence"),
+        FindingKind.Passive => T("Passiv", "Passive voice"),
+        FindingKind.WeakVerb => T("Schwaches Verb", "Weak verb"),
+        FindingKind.StockPhrase => T("Floskel", "Stock phrase"),
+        FindingKind.NominalStyle => T("Nominalstil", "Nominal style"),
+        FindingKind.SameStart => T("Gleicher Satzanfang", "Same sentence start"),
+        FindingKind.DoubledWord => T("Doppeltes Wort", "Doubled word"),
+        _ => T("Typografie", "Typography"),
     };
 
     /// <summary>What a kind of finding means, in one sentence.</summary>
     public static string DescriptionOf(FindingKind kind) => kind switch
     {
-        FindingKind.Repetition => $"Dasselbe Wort kurz hintereinander (innerhalb von {RepetitionDistance} Wörtern).",
-        FindingKind.FillerWord => "Wörter, die selten etwas hinzufügen: eigentlich, irgendwie, ziemlich, wirklich …",
-        FindingKind.LongSentence => $"Sätze mit mehr als {LongSentenceWords} Wörtern.",
-        FindingKind.Passive => "„wurde … gemacht“: Wer handelt? Aktiv ist oft lebendiger.",
-        FindingKind.WeakVerb => "machen, tun, geben, bekommen: Ein genaueres Verb zeigt mehr.",
-        FindingKind.StockPhrase => "Abgegriffene Wendungen wie „wie vom Blitz getroffen“.",
-        FindingKind.NominalStyle => "Sätze mit vielen Substantiven auf -ung, -heit, -keit, -ion.",
-        FindingKind.SameStart => "Mehrere Sätze hintereinander beginnen mit demselben Wort.",
-        FindingKind.DoubledWord => "Dasselbe Wort zweimal direkt hintereinander („der der“).",
-        _ => "Doppelte Leerzeichen, gerade Anführungszeichen, drei Punkte statt …, Bindestrich statt Gedankenstrich.",
+        FindingKind.Repetition => F("Dasselbe Wort kurz hintereinander (innerhalb von {0} Wörtern).", "The same word again shortly after (within {0} words).", RepetitionDistance),
+        FindingKind.FillerWord => T("Wörter, die selten etwas hinzufügen: eigentlich, irgendwie, ziemlich, wirklich …", "Words that rarely add anything: eigentlich, irgendwie, ziemlich, wirklich …"),
+        FindingKind.LongSentence => F("Sätze mit mehr als {0} Wörtern.", "Sentences with more than {0} words.", LongSentenceWords),
+        FindingKind.Passive => T("„wurde … gemacht“: Wer handelt? Aktiv ist oft lebendiger.", "“wurde … gemacht”: who acts? The active voice is often livelier."),
+        FindingKind.WeakVerb => T("machen, tun, geben, bekommen: Ein genaueres Verb zeigt mehr.", "machen, tun, geben, bekommen: a more precise verb shows more."),
+        FindingKind.StockPhrase => T("Abgegriffene Wendungen wie „wie vom Blitz getroffen“.", "Worn-out phrases like “wie vom Blitz getroffen”."),
+        FindingKind.NominalStyle => T("Sätze mit vielen Substantiven auf -ung, -heit, -keit, -ion.", "Sentences with many nouns ending in -ung, -heit, -keit, -ion."),
+        FindingKind.SameStart => T("Mehrere Sätze hintereinander beginnen mit demselben Wort.", "Several sentences in a row start with the same word."),
+        FindingKind.DoubledWord => T("Dasselbe Wort zweimal direkt hintereinander („der der“).", "The same word twice in a row (“der der”)."),
+        _ => T("Doppelte Leerzeichen, gerade Anführungszeichen, drei Punkte statt …, Bindestrich statt Gedankenstrich.", "Double spaces, straight quotation marks, three dots instead of …, a hyphen instead of a dash."),
     };
 
-    /// <summary>The German words of the Flesch scale (after Amstad).</summary>
+    /// <summary>The words of the Flesch scale (after Amstad).</summary>
     public static string ReadabilityLabel(double value) => value switch
     {
-        >= 90 => "sehr leicht",
-        >= 80 => "leicht",
-        >= 70 => "eher leicht",
-        >= 60 => "mittel",
-        >= 50 => "eher schwer",
-        >= 30 => "schwer",
-        _ => "sehr schwer",
+        >= 90 => T("sehr leicht", "very easy"),
+        >= 80 => T("leicht", "easy"),
+        >= 70 => T("eher leicht", "fairly easy"),
+        >= 60 => T("mittel", "medium"),
+        >= 50 => T("eher schwer", "fairly difficult"),
+        >= 30 => T("schwer", "difficult"),
+        _ => T("sehr schwer", "very difficult"),
     };
 
     /// <summary>The syllables of a German word (vowel groups; ei, ie, au, eu, äu count once).</summary>
@@ -188,7 +188,7 @@ public static partial class StyleAnalyzer
             if (lastSeen.TryGetValue(stem, out var previous) && index - previous <= RepetitionDistance)
             {
                 findings.Add(new StyleFinding(FindingKind.Repetition, words[index].Start, words[index].Length,
-                    $"„{words[index].Value}“ kam {index - previous} Wörter vorher schon vor."));
+                    F("„{0}“ kam {1} Wörter vorher schon vor.", "“{0}” already came up {1} words before.", words[index].Value, index - previous)));
             }
 
             lastSeen[stem] = index;
@@ -214,7 +214,7 @@ public static partial class StyleAnalyzer
         {
             if (sentence.Words.Count > LongSentenceWords)
             {
-                findings.Add(new StyleFinding(FindingKind.LongSentence, sentence.Start, sentence.Length, $"Dieser Satz hat {sentence.Words.Count} Wörter."));
+                findings.Add(new StyleFinding(FindingKind.LongSentence, sentence.Start, sentence.Length, F("Dieser Satz hat {0} Wörter.", "This sentence has {0} words.", sentence.Words.Count)));
             }
 
             var lower = sentence.Words.Select(word => word.Value.ToLower(German)).ToList();
@@ -222,14 +222,14 @@ public static partial class StyleAnalyzer
             if (passiveAt >= 0 && sentence.Words.Skip(passiveAt + 1).FirstOrDefault(word => IsParticiple(word.Value)) is { Value: not null } participle)
             {
                 var start = sentence.Words[passiveAt].Start;
-                findings.Add(new StyleFinding(FindingKind.Passive, start, participle.Start + participle.Length - start, "Passiv: Wer tut es?"));
+                findings.Add(new StyleFinding(FindingKind.Passive, start, participle.Start + participle.Length - start, T("Passiv: Wer tut es?", "Passive voice: who does it?")));
             }
 
             var nominal = sentence.Words.Where(word => word.Value.Length > 6 && char.IsUpper(word.Value[0]) && NominalPattern().IsMatch(word.Value)).ToList();
             if (nominal.Count >= 3)
             {
                 findings.Add(new StyleFinding(FindingKind.NominalStyle, sentence.Start, sentence.Length,
-                    $"Viele Substantive ({string.Join(", ", nominal.Take(4).Select(word => word.Value))}): Ließe sich das mit Verben sagen?"));
+                    F("Viele Substantive ({0}): Ließe sich das mit Verben sagen?", "Many nouns ({0}): could this be said with verbs?", string.Join(", ", nominal.Take(4).Select(word => word.Value)))));
             }
 
             var first = lower.Count > 0 ? lower[0] : null;
@@ -239,7 +239,7 @@ public static partial class StyleAnalyzer
                 if (sameStarts >= 2)
                 {
                     findings.Add(new StyleFinding(FindingKind.SameStart, sentence.Words[0].Start, sentence.Words[0].Length,
-                        $"Schon der {sameStarts + 1}. Satz hintereinander beginnt mit „{sentence.Words[0].Value}“."));
+                        F("Schon der {0}. Satz hintereinander beginnt mit „{1}“.", "{0} sentences in a row now start with “{1}”.", sameStarts + 1, sentence.Words[0].Value)));
                 }
             }
             else
@@ -257,7 +257,7 @@ public static partial class StyleAnalyzer
         {
             foreach (Match match in Regex.Matches(text, Regex.Escape(phrase).Replace(@"\ ", @"\s+"), RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
             {
-                findings.Add(new StyleFinding(FindingKind.StockPhrase, match.Index, match.Length, $"Floskel „{match.Value}“: Wie würdest du es zum ersten Mal sagen?"));
+                findings.Add(new StyleFinding(FindingKind.StockPhrase, match.Index, match.Length, F("Floskel „{0}“: Wie würdest du es zum ersten Mal sagen?", "Stock phrase “{0}”: how would you say it for the first time?", match.Value)));
             }
         }
     }
@@ -271,7 +271,7 @@ public static partial class StyleAnalyzer
             var between = text[(previous.Start + previous.Length)..current.Start];
             if (string.Equals(previous.Value, current.Value, StringComparison.OrdinalIgnoreCase) && between.Length > 0 && between.All(character => character is ' ' or '\t'))
             {
-                findings.Add(new StyleFinding(FindingKind.DoubledWord, previous.Start, current.Start + current.Length - previous.Start, $"„{current.Value}“ steht zweimal da."));
+                findings.Add(new StyleFinding(FindingKind.DoubledWord, previous.Start, current.Start + current.Length - previous.Start, F("„{0}“ steht zweimal da.", "“{0}” is there twice.", current.Value)));
             }
         }
     }
@@ -280,27 +280,27 @@ public static partial class StyleAnalyzer
     {
         foreach (Match match in DoubleSpacePattern().Matches(text))
         {
-            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, "Mehrere Leerzeichen hintereinander."));
+            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, T("Mehrere Leerzeichen hintereinander.", "Several spaces in a row.")));
         }
 
         foreach (Match match in SpaceBeforePunctuationPattern().Matches(text))
         {
-            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, "Leerzeichen vor einem Satzzeichen."));
+            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, T("Leerzeichen vor einem Satzzeichen.", "Space before a punctuation mark.")));
         }
 
         foreach (Match match in ThreeDotsPattern().Matches(text))
         {
-            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, "Drei Punkte: das Auslassungszeichen „…“ ist eins."));
+            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, match.Length, T("Drei Punkte: das Auslassungszeichen „…“ ist eins.", "Three dots: the ellipsis “…” is one character.")));
         }
 
         foreach (Match match in HyphenDashPattern().Matches(text))
         {
-            findings.Add(new StyleFinding(FindingKind.Typography, match.Index + 1, 1, "Bindestrich als Gedankenstrich: „–“ (Strg+Minus) ist der richtige."));
+            findings.Add(new StyleFinding(FindingKind.Typography, match.Index + 1, 1, T("Bindestrich als Gedankenstrich: „–“ (Strg+Minus) ist der richtige.", "Hyphen as a dash: “–” (Ctrl+Minus) is the right one.")));
         }
 
         foreach (Match match in StraightQuotePattern().Matches(text))
         {
-            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, 1, "Gerades Anführungszeichen: im Deutschen „so“ oder »so«."));
+            findings.Add(new StyleFinding(FindingKind.Typography, match.Index, 1, T("Gerades Anführungszeichen: im Deutschen „so“ oder »so«.", "Straight quotation mark: German uses „so“ or »so«.")));
         }
     }
 

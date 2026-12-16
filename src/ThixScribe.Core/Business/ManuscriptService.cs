@@ -40,7 +40,7 @@ public static class ManuscriptService
         var orphans = scenes.Where(group => !known.Contains(group.Key)).SelectMany(group => group).ToList();
         if (orphans.Count > 0)
         {
-            outline.Add(new ChapterOutline(new Chapter { Id = Guid.Empty, ProjectId = projectId, Title = "Ohne Kapitel", SortOrder = double.MaxValue }, orphans));
+            outline.Add(new ChapterOutline(new Chapter { Id = Guid.Empty, ProjectId = projectId, Title = T("Ohne Kapitel", "Without chapter"), SortOrder = double.MaxValue }, orphans));
         }
 
         return outline;
@@ -68,10 +68,10 @@ public static class ManuscriptService
     {
         AccessGuard.EnsureWritable(projectId);
         var chapters = ScribeStore.Load<Chapter>(projectId);
-        var name = CheckTitle(string.IsNullOrWhiteSpace(title) ? $"Kapitel {chapters.Count + 1}" : title, "Title");
+        var name = CheckTitle(string.IsNullOrWhiteSpace(title) ? F("Kapitel {0}", "Chapter {0}", chapters.Count + 1) : title, "Title");
         var now = AppClock.Stamp();
         var chapter = new Chapter { ProjectId = projectId, Title = name, CreateDate = now, UpdateDate = now };
-        var scene = new Scene { ProjectId = projectId, ChapterId = chapter.Id, Title = "Szene 1", SortOrder = 1, CreateDate = now, UpdateDate = now };
+        var scene = new Scene { ProjectId = projectId, ChapterId = chapter.Id, Title = T("Szene 1", "Scene 1"), SortOrder = 1, CreateDate = now, UpdateDate = now };
         ScribeStore.InTransaction(() =>
         {
             var index = afterChapterId is { } after ? chapters.FindIndex(candidate => candidate.Id == after) + 1 : chapters.Count;
@@ -91,7 +91,7 @@ public static class ManuscriptService
 
     public static Chapter UpdateChapter(Guid id, string title, string synopsis)
     {
-        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, "Dieses Kapitel");
+        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, T("Dieses Kapitel", "This chapter"));
         var updated = chapter with { Title = CheckTitle(title, "Title"), Synopsis = (synopsis ?? "").Trim(), UpdateDate = AppClock.Stamp() };
         ScribeStore.Save(updated);
         Changed(EntityKind.Chapter, project.Id, id);
@@ -101,7 +101,7 @@ public static class ManuscriptService
     /// <summary>Deletes a chapter with its scenes (their words leave the statistics of today).</summary>
     public static void DeleteChapter(Guid id)
     {
-        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, "Dieses Kapitel");
+        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, T("Dieses Kapitel", "This chapter"));
         var scenes = ScribeStore.Load<Scene>(project.Id).Where(scene => scene.ChapterId == id).ToList();
         var keep = SyncService.IsConnected;
         var now = AppClock.Stamp();
@@ -122,7 +122,7 @@ public static class ManuscriptService
     /// <summary>Moves a chapter to <paramref name="index"/> (0 = first).</summary>
     public static void MoveChapter(Guid id, int index)
     {
-        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, "Dieses Kapitel");
+        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(id, T("Dieses Kapitel", "This chapter"));
         var chapters = ScribeStore.Load<Chapter>(project.Id);
         chapters.RemoveAll(candidate => candidate.Id == id);
         chapters.Insert(Math.Clamp(index, 0, chapters.Count), chapter);
@@ -135,14 +135,14 @@ public static class ManuscriptService
     /// <summary>A new, empty scene in a chapter, after <paramref name="afterSceneId"/> or at its end.</summary>
     public static Scene AddScene(Guid chapterId, string? title = null, Guid? afterSceneId = null)
     {
-        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(chapterId, "Dieses Kapitel");
+        var (chapter, project) = AccessGuard.EnsureWritable<Chapter>(chapterId, T("Dieses Kapitel", "This chapter"));
         var scenes = SiblingScenes(project.Id, chapterId);
         var now = AppClock.Stamp();
         var scene = new Scene
         {
             ProjectId = project.Id,
             ChapterId = chapter.Id,
-            Title = CheckTitle(string.IsNullOrWhiteSpace(title) ? $"Szene {scenes.Count + 1}" : title, "Title"),
+            Title = CheckTitle(string.IsNullOrWhiteSpace(title) ? F("Szene {0}", "Scene {0}", scenes.Count + 1) : title, "Title"),
             CreateDate = now,
             UpdateDate = now,
         };
@@ -156,22 +156,22 @@ public static class ManuscriptService
     /// <summary>Changes what the inspector shows: title, status, point of view, characters, place, time, plot line, synopsis, notes, goal.</summary>
     public static Scene UpdateDetails(Guid id, SceneDetails details)
     {
-        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, "Diese Szene");
+        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, T("Diese Szene", "This scene"));
         if (!Enum.IsDefined(details.Status))
         {
-            throw new BusinessException("Diesen Status gibt es nicht.", nameof(SceneDetails.Status));
+            throw new BusinessException(T("Diesen Status gibt es nicht.", "This status does not exist."), nameof(SceneDetails.Status));
         }
 
         if (details.TargetWords is < 0 or > ProjectService.MaxTargetWords)
         {
-            throw new BusinessException("Das Wortziel der Szene ist nicht möglich.", nameof(SceneDetails.TargetWords));
+            throw new BusinessException(T("Das Wortziel der Szene ist nicht möglich.", "This word goal of the scene is not possible."), nameof(SceneDetails.TargetWords));
         }
 
         var storyTime = (details.StoryTime ?? "").Trim();
         var plotLine = (details.PlotLine ?? "").Trim();
         if (storyTime.Length > 120 || plotLine.Length > 80)
         {
-            throw new BusinessException("Zeit und Handlungsstrang dürfen höchstens 120 bzw. 80 Zeichen haben.", storyTime.Length > 120 ? nameof(SceneDetails.StoryTime) : nameof(SceneDetails.PlotLine));
+            throw new BusinessException(T("Zeit und Handlungsstrang dürfen höchstens 120 bzw. 80 Zeichen haben.", "The time can have at most 120 characters, the plot line at most 80."), storyTime.Length > 120 ? nameof(SceneDetails.StoryTime) : nameof(SceneDetails.PlotLine));
         }
 
         var updated = scene with
@@ -199,11 +199,11 @@ public static class ManuscriptService
     /// </summary>
     public static SceneSaveResult SaveText(Guid id, string text, string baseText)
     {
-        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, "Diese Szene");
+        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, T("Diese Szene", "This scene"));
         text = (text ?? "").Replace("\r\n", "\n");
         if (text.Length > MaxTextLength)
         {
-            throw new BusinessException($"Diese Szene ist zu lang (höchstens {TextStatistics.Format(MaxTextLength)} Zeichen). Teile sie in mehrere Szenen.");
+            throw new BusinessException(F("Diese Szene ist zu lang (höchstens {0} Zeichen). Teile sie in mehrere Szenen.", "This scene is too long (at most {0} characters). Split it into several scenes.", TextStatistics.Format(MaxTextLength)));
         }
 
         if (text == scene.Text)
@@ -239,8 +239,8 @@ public static class ManuscriptService
     /// <summary>Moves a scene into a chapter (also another one of the same project) at <paramref name="index"/>.</summary>
     public static void MoveScene(Guid id, Guid chapterId, int index)
     {
-        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, "Diese Szene");
-        AccessGuard.EnsureInProject<Chapter>(chapterId, project.Id, "Dieses Kapitel");
+        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, T("Diese Szene", "This scene"));
+        AccessGuard.EnsureInProject<Chapter>(chapterId, project.Id, T("Dieses Kapitel", "This chapter"));
         var now = AppClock.Stamp();
         var scenes = SiblingScenes(project.Id, chapterId);
         scenes.RemoveAll(candidate => candidate.Id == id);
@@ -259,10 +259,10 @@ public static class ManuscriptService
     /// <summary>Splits a scene at <paramref name="position"/>: the text after it becomes a new scene right after. Returns the new scene.</summary>
     public static Scene SplitScene(Guid id, int position, string? newTitle = null)
     {
-        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, "Diese Szene");
+        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, T("Diese Szene", "This scene"));
         if (position <= 0 || position >= scene.Text.Length)
         {
-            throw new BusinessException("Setze den Cursor in den Text, dort wo die neue Szene beginnen soll.");
+            throw new BusinessException(T("Setze den Cursor in den Text, dort wo die neue Szene beginnen soll.", "Put the cursor in the text where the new scene should begin."));
         }
 
         var now = AppClock.Stamp();
@@ -272,7 +272,7 @@ public static class ManuscriptService
         ScribeStore.InTransaction(() =>
         {
             ScribeStore.Save(scene with { Text = first, WordCount = TextStatistics.CountWords(first), UpdateDate = now });
-            copy = CopyAfter(scene, second, string.IsNullOrWhiteSpace(newTitle) ? $"{scene.Title} (Teil 2)" : CheckTitle(newTitle, "Title"), now);
+            copy = CopyAfter(scene, second, string.IsNullOrWhiteSpace(newTitle) ? F("{0} (Teil 2)", "{0} (part 2)", scene.Title) : CheckTitle(newTitle, "Title"), now);
         });
         Changed(EntityKind.Scene, project.Id, copy.Id);
         return copy;
@@ -280,7 +280,7 @@ public static class ManuscriptService
 
     public static void DeleteScene(Guid id)
     {
-        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, "Diese Szene");
+        var (scene, project) = AccessGuard.EnsureWritable<Scene>(id, T("Diese Szene", "This scene"));
         var now = AppClock.Stamp();
         ScribeStore.InTransaction(() =>
         {
@@ -327,7 +327,7 @@ public static class ManuscriptService
         AccessGuard.EnsureWritable(projectId);
         if (string.IsNullOrEmpty(query))
         {
-            throw new BusinessException("Bitte gib an, was ersetzt werden soll.", "Query");
+            throw new BusinessException(T("Bitte gib an, was ersetzt werden soll.", "Please enter what should be replaced."), "Query");
         }
 
         var pattern = SearchPattern(query, matchCase, wholeWord);
@@ -495,12 +495,12 @@ public static class ManuscriptService
         var trimmed = (title ?? "").Trim();
         if (trimmed.Length == 0)
         {
-            throw new BusinessException("Bitte gib einen Titel an.", field);
+            throw new BusinessException(T("Bitte gib einen Titel an.", "Please enter a title."), field);
         }
 
         if (trimmed.Length > MaxTitleLength)
         {
-            throw new BusinessException($"Der Titel ist zu lang (höchstens {MaxTitleLength} Zeichen).", field);
+            throw new BusinessException(F("Der Titel ist zu lang (höchstens {0} Zeichen).", "The title is too long (at most {0} characters).", MaxTitleLength), field);
         }
 
         return trimmed;

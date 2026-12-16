@@ -66,15 +66,15 @@ public partial class MainWindow : MatWindow
         };
 
         var command = Ui.CommandKey.Name;
-        _navProjects = new MatNavItem("book", "Projekte", $"{command}+1");
-        _navManuscript = new MatNavItem("file-text", "Manuskript", $"{command}+2");
-        _navOrganizer = new MatNavItem("users", "Figuren & Welt", $"{command}+3");
-        _navTimeline = new MatNavItem("clock", "Zeitstrahl", $"{command}+4");
-        _navBoard = new MatNavItem("layers", "Denkbrett", $"{command}+5");
-        _navAnalysis = new MatNavItem("activity", "Analyse", $"{command}+6");
-        _navGoals = new MatNavItem("bar-chart", "Ziele", $"{command}+7");
-        _navExport = new MatNavItem("upload", "Exportieren", $"{command}+8");
-        _navSettings = new MatNavItem("settings", "Einstellungen", $"{command}+,");
+        _navProjects = new MatNavItem("book", T("Projekte", "Projects"), $"{command}+1");
+        _navManuscript = new MatNavItem("file-text", T("Manuskript", "Manuscript"), $"{command}+2");
+        _navOrganizer = new MatNavItem("users", T("Figuren & Welt", "Characters & world"), $"{command}+3");
+        _navTimeline = new MatNavItem("clock", T("Zeitstrahl", "Timeline"), $"{command}+4");
+        _navBoard = new MatNavItem("layers", T("Denkbrett", "Think board"), $"{command}+5");
+        _navAnalysis = new MatNavItem("activity", T("Analyse", "Analysis"), $"{command}+6");
+        _navGoals = new MatNavItem("bar-chart", T("Ziele", "Goals"), $"{command}+7");
+        _navExport = new MatNavItem("upload", T("Exportieren", "Export"), $"{command}+8");
+        _navSettings = new MatNavItem("settings", T("Einstellungen", "Settings"), $"{command}+,");
         _projectItems = [_navManuscript, _navOrganizer, _navTimeline, _navBoard, _navAnalysis, _navGoals, _navExport];
         Sidebar.Items.AddRange([_navProjects, .. _projectItems]);
         Sidebar.Settings = _navSettings;
@@ -518,7 +518,7 @@ public partial class MainWindow : MatWindow
 
         if (project is null)
         {
-            ProjectTitle.Text = "Kein Projekt geöffnet";
+            ProjectTitle.Text = T("Kein Projekt geöffnet", "No project open");
             ProjectNumbers.Text = "";
             Title = "ThixScribe";
             return;
@@ -528,10 +528,10 @@ public partial class MainWindow : MatWindow
         var today = GoalService.Today(project.Id);
         ProjectTitle.Text = project.Title;
         ProjectNumbers.Text = project.DailyGoal > 0
-            ? $"{TextStatistics.Format(words)} Wörter · heute {TextStatistics.Format(Math.Max(0, today))} / {TextStatistics.Format(project.DailyGoal)}"
-            : $"{TextStatistics.Format(words)} Wörter · heute {TextStatistics.Format(Math.Max(0, today))}";
+            ? F("{0} Wörter · heute {1} / {2}", "{0} words · today {1} / {2}", TextStatistics.Format(words), TextStatistics.Format(Math.Max(0, today)), TextStatistics.Format(project.DailyGoal))
+            : F("{0} Wörter · heute {1}", "{0} words · today {1}", TextStatistics.Format(words), TextStatistics.Format(Math.Max(0, today)));
         Title = $"{project.Title} – ThixScribe";
-        ToolTip.SetTip(ProjectButton, "Zu den Projekten");
+        ToolTip.SetTip(ProjectButton, T("Zu den Projekten", "To the projects"));
     }
 
     private void OnProjectButtonClick(object? sender, RoutedEventArgs e) => ShowProjects();
@@ -571,12 +571,12 @@ public partial class MainWindow : MatWindow
         var status = SyncService.Status;
         (CloudText.Text, var dot) = status.State switch
         {
-            CloudState.Online => ($"Synchronisiert · {cloud.UserName}", "Mat.Success"),
-            CloudState.Syncing => ("Synchronisiere …", "Mat.Accent"),
-            CloudState.Connecting => ("Verbinde …", "Mat.Accent"),
-            CloudState.Offline => ("Cloud nicht erreichbar", "Mat.Warning"),
-            CloudState.SignedOut => ("Abgemeldet – neu anmelden", "Mat.Danger"),
-            _ => cloud.IsConnected ? ("Cloud verbunden", "Mat.Success") : ("Mit Cloud verbinden", (string?)null),
+            CloudState.Online => (F("Synchronisiert · {0}", "Synced · {0}", cloud.UserName), "Mat.Success"),
+            CloudState.Syncing => (T("Synchronisiere …", "Syncing …"), "Mat.Accent"),
+            CloudState.Connecting => (T("Verbinde …", "Connecting …"), "Mat.Accent"),
+            CloudState.Offline => (T("Cloud nicht erreichbar", "Cloud not reachable"), "Mat.Warning"),
+            CloudState.SignedOut => (T("Abgemeldet – neu anmelden", "Signed out – sign in again"), "Mat.Danger"),
+            _ => cloud.IsConnected ? (T("Cloud verbunden", "Cloud connected"), "Mat.Success") : (T("Mit Cloud verbinden", "Connect to the cloud"), (string?)null),
         };
         CloudDot.IsVisible = dot is not null;
         if (dot is not null)
@@ -584,7 +584,9 @@ public partial class MainWindow : MatWindow
             CloudDot.Use(Shape.FillProperty, dot);
         }
 
-        var tip = status.LastSync is { } last ? $"{status.Message} (zuletzt {last:HH:mm:ss})" : status.Message;
+        var tip = status.LastSync is { } last
+            ? IsGerman ? $"{status.Message} (zuletzt {last:HH:mm:ss})" : $"{status.Message} (last {last.ToString("T", MatLanguage.Culture)})"
+            : status.Message;
         ToolTip.SetTip(CloudStatus, IsSidebarCollapsed ? $"{CloudText.Text}\n{tip}" : tip);
         AutomationProperties.SetName(CloudStatus, CloudText.Text);
     }

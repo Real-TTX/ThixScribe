@@ -161,56 +161,56 @@ public static class ProjectService
         var title = (input.Title ?? "").Trim();
         if (title.Length == 0)
         {
-            throw new BusinessException("Bitte gib dem Projekt einen Titel.", nameof(ProjectInput.Title));
+            throw new BusinessException(T("Bitte gib dem Projekt einen Titel.", "Please give the project a title."), nameof(ProjectInput.Title));
         }
 
         if (title.Length > MaxTitleLength)
         {
-            throw new BusinessException($"Der Titel ist zu lang (höchstens {MaxTitleLength} Zeichen).", nameof(ProjectInput.Title));
+            throw new BusinessException(F("Der Titel ist zu lang (höchstens {0} Zeichen).", "The title is too long (at most {0} characters).", MaxTitleLength), nameof(ProjectInput.Title));
         }
 
         var subtitle = (input.Subtitle ?? "").Trim();
         if (subtitle.Length > MaxTitleLength)
         {
-            throw new BusinessException($"Der Untertitel ist zu lang (höchstens {MaxTitleLength} Zeichen).", nameof(ProjectInput.Subtitle));
+            throw new BusinessException(F("Der Untertitel ist zu lang (höchstens {0} Zeichen).", "The subtitle is too long (at most {0} characters).", MaxTitleLength), nameof(ProjectInput.Subtitle));
         }
 
         var author = (input.Author ?? "").Trim();
         if (author.Length > 120)
         {
-            throw new BusinessException("Der Name ist zu lang (höchstens 120 Zeichen).", nameof(ProjectInput.Author));
+            throw new BusinessException(T("Der Name ist zu lang (höchstens 120 Zeichen).", "The name is too long (at most 120 characters)."), nameof(ProjectInput.Author));
         }
 
         var genre = (input.Genre ?? "").Trim();
         if (genre.Length > 80)
         {
-            throw new BusinessException("Das Genre ist zu lang (höchstens 80 Zeichen).", nameof(ProjectInput.Genre));
+            throw new BusinessException(T("Das Genre ist zu lang (höchstens 80 Zeichen).", "The genre is too long (at most 80 characters)."), nameof(ProjectInput.Genre));
         }
 
         if (!Enum.IsDefined(input.Status))
         {
-            throw new BusinessException("Diesen Status gibt es nicht.", nameof(ProjectInput.Status));
+            throw new BusinessException(T("Diesen Status gibt es nicht.", "This status does not exist."), nameof(ProjectInput.Status));
         }
 
         if (input.TargetWords is < 0 or > MaxTargetWords)
         {
-            throw new BusinessException($"Das Wortziel muss zwischen 0 und {MaxTargetWords:N0} liegen.", nameof(ProjectInput.TargetWords));
+            throw new BusinessException(F("Das Wortziel muss zwischen 0 und {0:N0} liegen.", "The word goal must be between 0 and {0:N0}.", MaxTargetWords), nameof(ProjectInput.TargetWords));
         }
 
         if (input.DailyGoal is < 0 or > MaxDailyGoal)
         {
-            throw new BusinessException($"Das Tagesziel muss zwischen 0 und {MaxDailyGoal:N0} Wörtern liegen.", nameof(ProjectInput.DailyGoal));
+            throw new BusinessException(F("Das Tagesziel muss zwischen 0 und {0:N0} Wörtern liegen.", "The daily goal must be between 0 and {0:N0} words.", MaxDailyGoal), nameof(ProjectInput.DailyGoal));
         }
 
         if (input.Deadline is { Year: < 2000 or > 2200 })
         {
-            throw new BusinessException("Bitte ein Datum zwischen 2000 und 2200 wählen.", nameof(ProjectInput.Deadline));
+            throw new BusinessException(T("Bitte ein Datum zwischen 2000 und 2200 wählen.", "Please choose a date between 2000 and 2200."), nameof(ProjectInput.Deadline));
         }
 
         var description = input.Description ?? "";
         if (description.Length > 20_000)
         {
-            throw new BusinessException("Die Beschreibung ist zu lang (höchstens 20 000 Zeichen).", nameof(ProjectInput.Description));
+            throw new BusinessException(T("Die Beschreibung ist zu lang (höchstens 20 000 Zeichen).", "The description is too long (at most 20,000 characters)."), nameof(ProjectInput.Description));
         }
 
         return input with { Title = title, Subtitle = subtitle, Author = author, Genre = genre, Description = description.Trim() };

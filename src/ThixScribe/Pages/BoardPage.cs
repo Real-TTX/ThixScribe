@@ -101,22 +101,22 @@ public sealed class BoardPage : UserControl, IProjectPage
 
     private Control BuildBoard()
     {
-        _newButton.Content = new IconLabel { Icon = "plus", Text = "Neue Karte" };
+        _newButton.Content = new IconLabel { Icon = "plus", Text = T("Neue Karte", "New card") };
         _newButton.Themed("MatButton.Primary");
-        ToolTip.SetTip(_newButton, "Eine Karte in der Mitte der Ansicht anlegen");
+        ToolTip.SetTip(_newButton, T("Eine Karte in der Mitte der Ansicht anlegen", "Add a card in the middle of the view"));
         _newButton.Click += (_, _) => _canvas.AddCardInView();
 
-        _connectButton.Content = new IconLabel { Icon = "link", Text = "Verbinden" };
+        _connectButton.Content = new IconLabel { Icon = "link", Text = T("Verbinden", "Connect") };
         if (Application.Current?.TryGetResource(typeof(Button), null, out var buttonTheme) == true && buttonTheme is ControlTheme theme)
         {
             _connectButton.Theme = theme;
         }
 
-        ToolTip.SetTip(_connectButton, "Zwei Karten mit einer Linie verbinden: erst die eine, dann die andere anklicken");
+        ToolTip.SetTip(_connectButton, T("Zwei Karten mit einer Linie verbinden: erst die eine, dann die andere anklicken", "Connect two cards with a link: click the one, then the other"));
         _connectButton.IsCheckedChanged += (_, _) => OnConnectToggled();
 
-        _elementButton.Content = new IconLabel { Icon = "users", Text = "Element hinzufügen" };
-        ToolTip.SetTip(_elementButton, "Eine Figur, einen Ort, einen Gegenstand … der Welt als Karte dazulegen");
+        _elementButton.Content = new IconLabel { Icon = "users", Text = T("Element hinzufügen", "Add element") };
+        ToolTip.SetTip(_elementButton, T("Eine Figur, einen Ort, einen Gegenstand … der Welt als Karte dazulegen", "Put a character, a place, an item … of the world on the board as a card"));
         _elementButton.Flyout = _elementMenu;
         _elementMenu.Opening += (_, _) => BuildElementMenu();
 
@@ -125,9 +125,9 @@ public sealed class BoardPage : UserControl, IProjectPage
             AddSwatch(color);
         }
 
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
-        ToolTip.SetTip(_deleteButton, "Die ausgewählte Karte (mit ihren Linien) oder Linie löschen – Entf");
+        ToolTip.SetTip(_deleteButton, T("Die ausgewählte Karte (mit ihren Linien) oder Linie löschen – Entf", "Delete the selected card (with its links) or link – Del"));
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) => await DeleteSelectionAsync();
 
@@ -150,18 +150,20 @@ public sealed class BoardPage : UserControl, IProjectPage
 
         // the gestures; while connecting the instruction of that mode takes their place (they keep their room, so the board does not jump)
         var command = Ui.CommandKey.Name;
-        _gestureHint.Text = $"Doppelklick auf die Fläche: neue Karte · auf eine Karte: Text bearbeiten ({command}+Enter speichert, Esc verwirft) · Karte ziehen: " +
-                            $"verschieben · rechte Kante: Breite · runder Griff: verbinden · Fläche ziehen, Mausrad: Ansicht · {command}+Mausrad: Zoom · Pfeiltasten: rücken · Entf: löschen";
+        _gestureHint.Text = F("Doppelklick auf die Fläche: neue Karte · auf eine Karte: Text bearbeiten ({0}+Enter speichert, Esc verwirft) · Karte ziehen: " +
+                              "verschieben · rechte Kante: Breite · runder Griff: verbinden · Fläche ziehen, Mausrad: Ansicht · {0}+Mausrad: Zoom · Pfeiltasten: rücken · Entf: löschen",
+                              "Double-click the board: new card · a card: edit the text ({0}+Enter saves, Esc discards) · drag a card: " +
+                              "move · right edge: width · round handle: connect · drag the board, mouse wheel: view · {0}+mouse wheel: zoom · arrow keys: nudge · Del: delete", command);
         _gestureHint.TextWrapping = TextWrapping.Wrap;
         _gestureHint.FontSize = MatTokens.Type.FsXs;
         _gestureHint.Themed("MatText.Muted");
         var hint = new Panel { Margin = new Thickness(0, 8, 0, 0), Children = { _gestureHint, BuildModeHint() } };
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Denkbrett", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        page.Children.Add(new TextBlock { Text = T("Denkbrett", "Think board"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
         var intro = new TextBlock
         {
-            Text = "Ein Brett für Gedanken: Ideen, Fragen und offene Fäden als Karten, Linien zeigen, was zusammenhängt. Figuren, Orte und Gegenstände der Welt lassen sich dazulegen.",
+            Text = T("Ein Brett für Gedanken: Ideen, Fragen und offene Fäden als Karten, Linien zeigen, was zusammenhängt. Figuren, Orte und Gegenstände der Welt lassen sich dazulegen.", "A board for thoughts: ideas, questions and loose threads as cards, links show what belongs together. Characters, places and items of the world can be put on it."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
             MaxWidth = 860,
@@ -184,29 +186,29 @@ public sealed class BoardPage : UserControl, IProjectPage
     {
         _zoomOutButton.Content = new MatIcon { Icon = "zoom-out", Size = 18 };
         _zoomOutButton.Themed("MatButton.Icon");
-        ToolTip.SetTip(_zoomOutButton, "Verkleinern");
-        AutomationProperties.SetName(_zoomOutButton, "Verkleinern");
+        ToolTip.SetTip(_zoomOutButton, T("Verkleinern", "Zoom out"));
+        AutomationProperties.SetName(_zoomOutButton, T("Verkleinern", "Zoom out"));
         _zoomOutButton.Click += (_, _) => _canvas.ZoomOut();
 
-        _zoomText.Text = "100 %";
+        _zoomText.Text = T("100 %", "100%");
         _zoomText.TextAlignment = TextAlignment.Center;
         _zoomResetButton.Content = _zoomText;
         _zoomResetButton.Themed("MatButton.Ghost");
         _zoomResetButton.MinWidth = 52;
         _zoomResetButton.Padding = new Thickness(6, 0);
-        ToolTip.SetTip(_zoomResetButton, "Auf 100 % zurücksetzen");
-        AutomationProperties.SetName(_zoomResetButton, "Zoom auf 100 %");
+        ToolTip.SetTip(_zoomResetButton, T("Auf 100 % zurücksetzen", "Reset to 100%"));
+        AutomationProperties.SetName(_zoomResetButton, T("Zoom auf 100 %", "Zoom to 100%"));
         _zoomResetButton.Click += (_, _) => _canvas.ZoomTo(1);
 
         _zoomInButton.Content = new MatIcon { Icon = "zoom-in", Size = 18 };
         _zoomInButton.Themed("MatButton.Icon");
-        ToolTip.SetTip(_zoomInButton, "Vergrößern");
-        AutomationProperties.SetName(_zoomInButton, "Vergrößern");
+        ToolTip.SetTip(_zoomInButton, T("Vergrößern", "Zoom in"));
+        AutomationProperties.SetName(_zoomInButton, T("Vergrößern", "Zoom in"));
         _zoomInButton.Click += (_, _) => _canvas.ZoomIn();
 
-        _fitButton.Content = "Einpassen";
+        _fitButton.Content = T("Einpassen", "Fit");
         _fitButton.Margin = new Thickness(6, 0, 0, 0);
-        ToolTip.SetTip(_fitButton, "Alle Karten in die Ansicht holen");
+        ToolTip.SetTip(_fitButton, T("Alle Karten in die Ansicht holen", "Bring all cards into view"));
         _fitButton.Click += (_, _) => _canvas.FitToCards();
 
         return new StackPanel
@@ -229,7 +231,7 @@ public sealed class BoardPage : UserControl, IProjectPage
             Content = new Panel { Children = { ring, fill } },
         }.Themed("MatButton.Icon");
         ToolTip.SetTip(button, color.Name);
-        AutomationProperties.SetName(button, $"Farbe {color.Name}");
+        AutomationProperties.SetName(button, F("Farbe {0}", "Color {0}", color.Name));
         button.Click += (_, _) => _canvas.SetColor(color.Index);
         _swatches.Add(new Swatch(color.Index, fill, ring));
         _colors.Children.Add(button);
@@ -243,9 +245,9 @@ public sealed class BoardPage : UserControl, IProjectPage
         _emptyState.IsHitTestVisible = false;
         _emptyState.Children.Add(new MatIcon { Icon = "layers", Size = 32, HorizontalAlignment = HorizontalAlignment.Center, Margin = new Thickness(0, 0, 0, 4) }
             .Use(MatIcon.ForegroundProperty, "Mat.TextFaint"));
-        _emptyState.Children.Add(new TextBlock { Text = "Noch keine Karten", FontSize = MatTokens.Type.FsLg, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center });
-        _emptyState.Children.Add(new TextBlock { Text = "Doppelklick auf die Fläche legt eine Karte an.", HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.Muted"));
-        _emptyState.Children.Add(new TextBlock { Text = "Figuren, Orte und Gegenstände kommen über „Element hinzufügen“ dazu.", HorizontalAlignment = HorizontalAlignment.Center }
+        _emptyState.Children.Add(new TextBlock { Text = T("Noch keine Karten", "No cards yet"), FontSize = MatTokens.Type.FsLg, FontWeight = FontWeight.SemiBold, HorizontalAlignment = HorizontalAlignment.Center });
+        _emptyState.Children.Add(new TextBlock { Text = T("Doppelklick auf die Fläche legt eine Karte an.", "A double-click on the board adds a card."), HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.Muted"));
+        _emptyState.Children.Add(new TextBlock { Text = T("Figuren, Orte und Gegenstände kommen über „Element hinzufügen“ dazu.", "Characters, places and items come in through “Add element”."), HorizontalAlignment = HorizontalAlignment.Center }
             .Themed("MatText.Muted"));
         return _emptyState;
     }
@@ -266,7 +268,7 @@ public sealed class BoardPage : UserControl, IProjectPage
 
     private Control BuildNoProject()
     {
-        var open = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" } }.Themed("MatButton.Primary");
+        var open = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") } }.Themed("MatButton.Primary");
         open.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         return new StackPanel
         {
@@ -274,10 +276,10 @@ public sealed class BoardPage : UserControl, IProjectPage
             Spacing = 4,
             Children =
             {
-                new TextBlock { Text = "Denkbrett" }.Themed("MatText.PageTitle"),
+                new TextBlock { Text = T("Denkbrett", "Think board") }.Themed("MatText.PageTitle"),
                 new TextBlock
                 {
-                    Text = "Öffne zuerst ein Projekt – das Denkbrett mit seinen Karten und Linien gehört zum geöffneten Projekt.",
+                    Text = T("Öffne zuerst ein Projekt – das Denkbrett mit seinen Karten und Linien gehört zum geöffneten Projekt.", "Open a project first – the think board with its cards and links belongs to the open project."),
                     TextWrapping = TextWrapping.Wrap,
                     MaxWidth = 860,
                     HorizontalAlignment = HorizontalAlignment.Left,
@@ -300,8 +302,8 @@ public sealed class BoardPage : UserControl, IProjectPage
         var elements = ElementService.List(projectId);
         if (elements.Count == 0)
         {
-            _elementMenu.Items.Add(new MenuItem { Header = "Noch keine Figuren, Orte oder Gegenstände", IsEnabled = false });
-            var organizer = new MenuItem { Header = "Figuren & Welt öffnen", Icon = new MatIcon { Icon = "users" } };
+            _elementMenu.Items.Add(new MenuItem { Header = T("Noch keine Figuren, Orte oder Gegenstände", "No characters, places or items yet"), IsEnabled = false });
+            var organizer = new MenuItem { Header = T("Figuren & Welt öffnen", "Open characters & world"), Icon = new MatIcon { Icon = "users" } };
             organizer.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowOrganizer();
             _elementMenu.Items.Add(organizer);
             return;
@@ -320,7 +322,7 @@ public sealed class BoardPage : UserControl, IProjectPage
             {
                 var item = new MenuItem
                 {
-                    Header = onBoard.Contains(element.Id) ? $"{element.Name} (liegt auf dem Brett)" : element.Name,
+                    Header = onBoard.Contains(element.Id) ? F("{0} (liegt auf dem Brett)", "{0} (on the board)", element.Name) : element.Name,
                     Icon = new MatIcon { Icon = ElementFields.IconOf(element.Kind) },
                 };
                 item.Click += (_, _) => _canvas.AddElementCard(element);
@@ -369,8 +371,8 @@ public sealed class BoardPage : UserControl, IProjectPage
             _modeHint.IsVisible = _canvas.IsConnecting;
             _gestureHint.Opacity = _canvas.IsConnecting ? 0 : 1;
             _modeHintText.Text = _canvas.ConnectSourceId is null
-                ? "Verbinden: Klicke die Karte an, von der die Linie ausgeht. Esc bricht ab."
-                : "Verbinden: Jetzt die Karte anklicken, zu der die Linie führen soll. Esc bricht ab.";
+                ? T("Verbinden: Klicke die Karte an, von der die Linie ausgeht. Esc bricht ab.", "Connect: click the card the link starts from. Esc cancels.")
+                : T("Verbinden: Jetzt die Karte anklicken, zu der die Linie führen soll. Esc bricht ab.", "Connect: now click the card the link should go to. Esc cancels.");
             UpdateZoom();
         }
         finally
@@ -381,7 +383,7 @@ public sealed class BoardPage : UserControl, IProjectPage
 
     private void UpdateZoom()
     {
-        _zoomText.Text = $"{Math.Round(_canvas.Zoom * 100)} %";
+        _zoomText.Text = IsGerman ? $"{Math.Round(_canvas.Zoom * 100)} %" : $"{Math.Round(_canvas.Zoom * 100)}%";
         _zoomOutButton.IsEnabled = _canvas.Zoom > BoardCanvas.MinZoom + 0.001;
         _zoomInButton.IsEnabled = _canvas.Zoom < BoardCanvas.MaxZoom - 0.001;
     }
@@ -412,10 +414,10 @@ public sealed class BoardPage : UserControl, IProjectPage
         var lines = _canvas.LinkCountOf(card.Id);
         if (lines > 0)
         {
-            var others = lines == 1 ? "einer anderen Karte" : $"{lines} anderen Karten";
-            var confirmed = await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Karte löschen?",
-                $"„{_canvas.TitleOf(card)}“ ist mit {others} verbunden. Die Karte wird mit {(lines == 1 ? "ihrer Linie" : "ihren Linien")} gelöscht.",
-                "Löschen", isDestructive: true);
+            var question = lines == 1
+                ? F("„{0}“ ist mit einer anderen Karte verbunden. Die Karte wird mit ihrer Linie gelöscht.", "“{0}” is linked to one other card. The card is deleted with its link.", _canvas.TitleOf(card))
+                : F("„{0}“ ist mit {1} anderen Karten verbunden. Die Karte wird mit ihren Linien gelöscht.", "“{0}” is linked to {1} other cards. The card is deleted with its links.", _canvas.TitleOf(card), lines);
+            var confirmed = await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Karte löschen?", "Delete card?"), question, T("Löschen", "Delete"), isDestructive: true);
             if (!confirmed)
             {
                 return;

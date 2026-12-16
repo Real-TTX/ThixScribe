@@ -29,9 +29,9 @@ public sealed class OrganizerPage : UserControl, IProjectPage
 {
     private static readonly ElementKind[] Kinds = Enum.GetValues<ElementKind>();
 
-    private readonly TextBox _search = new() { Width = 260, Watermark = "Name, Rolle, Schlagwort …" };
-    private readonly ComboBox _kindFilter = new() { MinWidth = 220, ItemsSource = new[] { "Alle" }.Concat(Kinds.Select(ElementFields.PluralOf)).ToList(), SelectedIndex = 0 };
-    private readonly ComboBox _sort = new() { MinWidth = 210, ItemsSource = new[] { "Nach Name", "Nach Art", "Zuletzt geändert", "Häufigkeit im Text" }, SelectedIndex = 0 };
+    private readonly TextBox _search = new() { Width = 260, Watermark = T("Name, Rolle, Schlagwort …", "Name, role, tag …") };
+    private readonly ComboBox _kindFilter = new() { MinWidth = 220, ItemsSource = new[] { T("Alle", "All") }.Concat(Kinds.Select(ElementFields.PluralOf)).ToList(), SelectedIndex = 0 };
+    private readonly ComboBox _sort = new() { MinWidth = 210, ItemsSource = new[] { T("Nach Name", "By name"), T("Nach Art", "By kind"), T("Zuletzt geändert", "Last changed"), T("Häufigkeit im Text", "Frequency in the text") }, SelectedIndex = 0 };
     private readonly ListBox _list = new();
     private readonly TextBlock _empty = new();
     private readonly TextBlock _count = new();
@@ -65,7 +65,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         _form.Deleted += (_, name) =>
         {
             ShowList();
-            _message.Show($"„{name}“ wurde gelöscht.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", name), InfoSeverity.Success);
         };
         _listView = BuildList();
         _noProjectView = BuildNoProject();
@@ -279,10 +279,10 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         var list = shown.ToList();
         _list.ItemsSource = list;
         _list.SelectedItem = list.FirstOrDefault(row => row.Element.Id == selected) ?? list.FirstOrDefault();
-        _count.Text = list.Count == _rows.Count ? Entries(_rows.Count) : $"{list.Count} von {_rows.Count} Einträgen";
+        _count.Text = list.Count == _rows.Count ? Entries(_rows.Count) : F("{0} von {1} Einträgen", "{0} of {1} entries", list.Count, _rows.Count);
         _empty.Text = _rows.Count == 0
-            ? "Noch ist die Welt leer. Lege mit „Neu“ die erste Figur, den ersten Ort oder eine Notiz an."
-            : "Nichts gefunden. Ändere die Suche oder wähle eine andere Art.";
+            ? T("Noch ist die Welt leer. Lege mit „Neu“ die erste Figur, den ersten Ort oder eine Notiz an.", "The world is still empty. Use “New” to add the first character, the first place or a note.")
+            : T("Nichts gefunden. Ändere die Suche oder wähle eine andere Art.", "Nothing found. Change the search or choose another kind.");
         _empty.IsVisible = list.Count == 0;
         UpdateActions();
     }
@@ -294,7 +294,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         || element.Aliases.Any(alias => alias.Contains(search, StringComparison.CurrentCultureIgnoreCase))
         || element.Tags.Any(tag => tag.Contains(search, StringComparison.CurrentCultureIgnoreCase));
 
-    private static string Entries(int count) => count == 1 ? "1 Eintrag" : $"{count} Einträge";
+    private static string Entries(int count) => count == 1 ? T("1 Eintrag", "1 entry") : F("{0} Einträge", "{0} entries", count);
 
     /// <summary>Chooses an element in the list (after it was saved); when the search or the kind hides it, they are cleared first.</summary>
     private void Select(Guid id)
@@ -318,9 +318,9 @@ public sealed class OrganizerPage : UserControl, IProjectPage
     private Control BuildList()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Figuren und Welt durchsuchen");
-        AutomationProperties.SetName(_kindFilter, "Art");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_search, T("Figuren und Welt durchsuchen", "Search characters and world"));
+        AutomationProperties.SetName(_kindFilter, T("Art", "Kind"));
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => ApplyFilter();
         _kindFilter.SelectionChanged += (_, _) => ApplyFilter();
         _sort.SelectionChanged += (_, _) => ApplyFilter();
@@ -335,7 +335,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         _list.Theme = Ui.Theme("MatList");
         _list.ItemContainerTheme = Ui.Theme("MatCardRow");
         _list.ItemTemplate = new FuncDataTemplate<ElementRow>((row, _) => row is null ? new Panel() : Row(row), supportsRecycling: false);
-        AutomationProperties.SetName(_list, "Figuren und Welt");
+        AutomationProperties.SetName(_list, T("Figuren und Welt", "Characters and world"));
         _list.SelectionChanged += (_, _) => UpdateActions();
         _list.DoubleTapped += (_, _) => EditSelected();
         // ListBox handles Enter itself: listen to handled events too
@@ -361,12 +361,12 @@ public sealed class OrganizerPage : UserControl, IProjectPage
             Spacing = 8,
             Children =
             {
-                new IconLabel { Icon = "plus", Text = "Neu" },
+                new IconLabel { Icon = "plus", Text = T("Neu", "New") },
                 new MatIcon { Icon = "chevron-down", Size = 14, VerticalAlignment = VerticalAlignment.Center },
             },
         };
         _newButton.Themed("MatButton.Primary");
-        AutomationProperties.SetName(_newButton, "Neu");
+        AutomationProperties.SetName(_newButton, T("Neu", "New"));
         var newMenu = new MenuFlyout { Placement = PlacementMode.TopEdgeAlignedLeft };
         foreach (var kind in Kinds)
         {
@@ -376,13 +376,13 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         }
 
         _newButton.Flyout = newMenu;
-        _editButton.Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" };
+        _editButton.Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") };
         _editButton.Click += (_, _) => EditSelected();
-        _manuscriptButton.Content = new IconLabel { Icon = "file-text", Text = "Im Manuskript zeigen" };
+        _manuscriptButton.Content = new IconLabel { Icon = "file-text", Text = T("Im Manuskript zeigen", "Show in the manuscript") };
         _manuscriptButton.Click += (_, _) => ShowSelectedInManuscript();
-        _boardButton.Content = new IconLabel { Icon = "layers", Text = "Aufs Denkbrett" };
+        _boardButton.Content = new IconLabel { Icon = "layers", Text = T("Aufs Denkbrett", "To the think board") };
         _boardButton.Click += (_, _) => PutSelectedOnBoard();
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -403,11 +403,13 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         bottom.Children.Add(_count);
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Figuren & Welt", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        page.Children.Add(new TextBlock { Text = T("Figuren & Welt", "Characters & world"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
         var intro = new TextBlock
         {
-            Text = "Die Welt deiner Geschichte: Figuren, Orte, Gegenstände, Gruppen und Recherche. Der Editor erkennt sie im Text an ihren Namen – " +
-                   "hier siehst du, in wie vielen Szenen sie vorkommen.",
+            Text = T("Die Welt deiner Geschichte: Figuren, Orte, Gegenstände, Gruppen und Recherche. Der Editor erkennt sie im Text an ihren Namen – " +
+                     "hier siehst du, in wie vielen Szenen sie vorkommen.",
+                     "The world of your story: characters, places, items, groups and research. The editor recognizes them in the text by their names – " +
+                     "here you see in how many scenes they appear."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
             MaxWidth = 860,
@@ -430,17 +432,17 @@ public sealed class OrganizerPage : UserControl, IProjectPage
 
     private Control BuildNoProject()
     {
-        var button = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
+        var button = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
         button.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         return new StackPanel
         {
             Margin = new Thickness(28, 22, 28, 20),
             Children =
             {
-                new TextBlock { Text = "Figuren & Welt", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"),
+                new TextBlock { Text = T("Figuren & Welt", "Characters & world"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"),
                 new TextBlock
                 {
-                    Text = "Öffne zuerst ein Projekt – dann stehen hier seine Figuren, Orte, Gegenstände, Gruppen und Notizen.",
+                    Text = T("Öffne zuerst ein Projekt – dann stehen hier seine Figuren, Orte, Gegenstände, Gruppen und Notizen.", "Open a project first – then its characters, places, items, groups and notes are listed here."),
                     TextWrapping = TextWrapping.Wrap,
                     MaxWidth = 860,
                     HorizontalAlignment = HorizontalAlignment.Left,
@@ -477,7 +479,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         var details = new List<string>();
         if (element.Aliases.Count > 0)
         {
-            details.Add($"auch: {string.Join(", ", element.Aliases)}");
+            details.Add(F("auch: {0}", "also: {0}", string.Join(", ", element.Aliases)));
         }
 
         if (element.Tags.Count > 0)
@@ -485,7 +487,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
             details.Add(string.Join(" ", element.Tags.Select(tag => $"#{tag}")));
         }
 
-        details.Add($"geändert {Ui.FormatTime(element.UpdateDate)}");
+        details.Add(F("geändert {0}", "changed {0}", Ui.FormatTime(element.UpdateDate)));
         var text = new StackPanel
         {
             Margin = new Thickness(14, 0),
@@ -494,7 +496,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
             Children =
             {
                 title,
-                new TextBlock { Text = element.Summary.Length > 0 ? element.Summary : "Noch ohne Beschreibung", TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis }
+                new TextBlock { Text = element.Summary.Length > 0 ? element.Summary : T("Noch ohne Beschreibung", "No description yet"), TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis }
                     .Themed("MatText.Muted"),
                 new TextBlock { Text = string.Join("  ·  ", details), FontSize = MatTokens.Type.FsXs, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis }
                     .Themed("MatText.Muted"),
@@ -517,18 +519,18 @@ public sealed class OrganizerPage : UserControl, IProjectPage
     private static string ScenesText(SceneStats? stats) => stats switch
     {
         null => "…",
-        { Scenes: 0 } => "in keiner Szene",
-        { Scenes: 1 } => "in 1 Szene",
-        _ => $"in {stats.Scenes} Szenen",
+        { Scenes: 0 } => T("in keiner Szene", "in no scene"),
+        { Scenes: 1 } => T("in 1 Szene", "in 1 scene"),
+        _ => F("in {0} Szenen", "in {0} scenes", stats.Scenes),
     };
 
     private static string MentionsText(SceneStats? stats) => stats switch
     {
-        null => "wird gezählt",
-        { Mentions: 0, Scenes: 0 } => "nicht im Text",
-        { Mentions: 0 } => "verknüpft",
-        { Mentions: 1 } => "1 Nennung",
-        _ => $"{TextStatistics.Format(stats.Mentions)} Nennungen",
+        null => T("wird gezählt", "counting"),
+        { Mentions: 0, Scenes: 0 } => T("nicht im Text", "not in the text"),
+        { Mentions: 0 } => T("verknüpft", "linked"),
+        { Mentions: 1 } => T("1 Nennung", "1 mention"),
+        _ => F("{0} Nennungen", "{0} mentions", TextStatistics.Format(stats.Mentions)),
     };
 
     private void UpdateActions()
@@ -556,7 +558,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         var first = ManuscriptService.ScenesOf(row.Element).Select(item => (Guid?)item.Scene.Id).FirstOrDefault();
         if (first is not { } sceneId)
         {
-            _message.Show($"„{row.Element.Name}“ kommt noch in keiner Szene vor.", InfoSeverity.Info);
+            _message.Show(F("„{0}“ kommt noch in keiner Szene vor.", "“{0}” does not appear in any scene yet.", row.Element.Name), InfoSeverity.Info);
             return;
         }
 
@@ -576,13 +578,13 @@ public sealed class OrganizerPage : UserControl, IProjectPage
             var cards = BoardService.Cards(projectId);
             if (cards.Any(card => card.ElementId == element.Id))
             {
-                _message.Show($"„{element.Name}“ liegt schon auf dem Denkbrett.", InfoSeverity.Info);
+                _message.Show(F("„{0}“ liegt schon auf dem Denkbrett.", "“{0}” is already on the think board.", element.Name), InfoSeverity.Info);
                 return;
             }
 
             var spot = FreeSpot(cards);
             BoardService.AddCard(projectId, spot.X, spot.Y, element.Name, element.ColorIndex, element.Id);
-            _message.Show($"„{element.Name}“ liegt jetzt als Karte auf dem Denkbrett.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ liegt jetzt als Karte auf dem Denkbrett.", "“{0}” is now on the think board as a card.", element.Name), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -617,7 +619,7 @@ public sealed class OrganizerPage : UserControl, IProjectPage
         try
         {
             ElementService.Delete(element.Id);
-            _message.Show($"„{element.Name}“ wurde gelöscht.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", element.Name), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -626,10 +628,12 @@ public sealed class OrganizerPage : UserControl, IProjectPage
     }
 
     internal static Task<bool> ConfirmDeleteAsync(Control owner, StoryElement element) =>
-        ConfirmDialog.AskAsync(Ui.WindowOf(owner), $"{ElementFields.NameOf(element.Kind)} löschen?",
-            $"„{element.Name}“ wird gelöscht und aus allen Szenen, Ereignissen des Zeitstrahls und Karten des Denkbretts genommen. " +
-            "Der Text des Manuskripts und die Karten selbst bleiben, wie sie sind.",
-            "Löschen", isDestructive: true);
+        ConfirmDialog.AskAsync(Ui.WindowOf(owner), F("{0} löschen?", "Delete {0}?", IsGerman ? ElementFields.NameOf(element.Kind) : ElementFields.NameOf(element.Kind).ToLower(Culture)),
+            F("„{0}“ wird gelöscht und aus allen Szenen, Ereignissen des Zeitstrahls und Karten des Denkbretts genommen. " +
+              "Der Text des Manuskripts und die Karten selbst bleiben, wie sie sind.",
+              "“{0}” is deleted and taken out of all scenes, events of the timeline and cards of the think board. " +
+              "The text of the manuscript and the cards themselves stay as they are.", element.Name),
+            T("Löschen", "Delete"), isDestructive: true);
 
     /// <summary>The scenes an element appears in: how many, how often its names are in their text, the first one.</summary>
     public sealed record SceneStats(int Scenes, int Mentions, Guid? FirstSceneId)
@@ -688,9 +692,9 @@ public sealed class ElementForm : UserControl
 
         _saveButton.Themed("MatButton.Primary");
         _saveButton.Click += (_, _) => Save();
-        var back = new Button { Content = new IconLabel { Icon = "back", Text = "Zurück" }, IsCancel = true };
+        var back = new Button { Content = new IconLabel { Icon = "back", Text = T("Zurück", "Back") }, IsCancel = true };
         back.Click += (_, _) => Closed?.Invoke(this, null);
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) => await DeleteAsync();
@@ -787,7 +791,7 @@ public sealed class ElementForm : UserControl
         _tabs.ItemsSource = tabs;
         _tabs.SelectedIndex = 0;
         _deleteButton.IsVisible = element is not null;
-        _saveButton.Content = new IconLabel { Icon = element is null ? "plus" : "save", Text = element is null ? "Anlegen" : "Speichern" };
+        _saveButton.Content = new IconLabel { Icon = element is null ? "plus" : "save", Text = element is null ? T("Anlegen", "Create") : T("Speichern", "Save") };
         FormErrors.ShowError(this, null, "");
         Dispatcher.UIThread.Post(() => _name.Focus(), DispatcherPriority.Loaded);
     }
@@ -825,7 +829,7 @@ public sealed class ElementForm : UserControl
     private Control BuildGeneral(StoryElement? element)
     {
         _name = new TextBox { Text = element?.Name ?? "" };
-        var nameLabel = _kind == ElementKind.Note ? "Titel" : "Name";
+        var nameLabel = _kind == ElementKind.Note ? T("Titel", "Title") : "Name";
         AutomationProperties.SetName(_name, nameLabel);
         _name.TextChanged += (_, _) => UpdatePreview();
 
@@ -850,19 +854,20 @@ public sealed class ElementForm : UserControl
 
         AutomationProperties.SetName(role, ElementFields.RoleLabelOf(_kind));
         _summary = new TextBox { Text = element?.Summary ?? "", AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 76, MaxHeight = 200 };
-        AutomationProperties.SetName(_summary, "Kurzbeschreibung");
+        AutomationProperties.SetName(_summary, T("Kurzbeschreibung", "Short description"));
         _aliases = new TextBox { Text = string.Join(", ", element?.Aliases ?? []) };
-        AutomationProperties.SetName(_aliases, "Weitere Namen");
+        AutomationProperties.SetName(_aliases, T("Weitere Namen", "Other names"));
         _tags = new TextBox { Text = string.Join(", ", element?.Tags ?? []) };
-        AutomationProperties.SetName(_tags, "Schlagwörter");
+        AutomationProperties.SetName(_tags, T("Schlagwörter", "Tags"));
 
         var left = new StackPanel { Width = 540, Margin = new Thickness(0, 0, 40, 0) };
         left.Children.Add(Field(nameLabel, _name, nameof(ElementInput.Name)));
         left.Children.Add(Field(ElementFields.RoleLabelOf(_kind), role, nameof(ElementInput.Role), RoleHintOf(_kind)));
-        left.Children.Add(Field("Kurzbeschreibung", _summary, nameof(ElementInput.Summary), "Ein, zwei Sätze: Wer oder was ist das?"));
-        left.Children.Add(Field("Weitere Namen", _aliases, nameof(ElementInput.Aliases),
-            "Durch Kommas getrennt, z. B. Spitznamen oder „der Alte“. Der Editor findet den Eintrag im Text auch unter diesen Namen."));
-        left.Children.Add(Field("Schlagwörter", _tags, nameof(ElementInput.Tags), "Durch Kommas getrennt – die Suche findet den Eintrag auch darüber."));
+        left.Children.Add(Field(T("Kurzbeschreibung", "Short description"), _summary, nameof(ElementInput.Summary), T("Ein, zwei Sätze: Wer oder was ist das?", "A sentence or two: who or what is it?")));
+        left.Children.Add(Field(T("Weitere Namen", "Other names"), _aliases, nameof(ElementInput.Aliases),
+            T("Durch Kommas getrennt, z. B. Spitznamen oder „der Alte“. Der Editor findet den Eintrag im Text auch unter diesen Namen.",
+                "Separated by commas, e.g. nicknames or “the old man”. The editor also finds the entry in the text under these names.")));
+        left.Children.Add(Field(T("Schlagwörter", "Tags"), _tags, nameof(ElementInput.Tags), T("Durch Kommas getrennt – die Suche findet den Eintrag auch darüber.", "Separated by commas – the search also finds the entry by them.")));
         foreach (var field in ElementFields.For(_kind).Where(field => field.Tab == ElementFields.GeneralTab))
         {
             left.Children.Add(KindField(field, element, alone: false));
@@ -877,16 +882,16 @@ public sealed class ElementForm : UserControl
     private MatFormField PictureField(StoryElement? element)
     {
         _preview = new ElementAvatar(112) { HorizontalAlignment = HorizontalAlignment.Left };
-        AutomationProperties.SetName(_preview, "Bild");
-        _pickPicture = new Button { Content = new IconLabel { Icon = "image", Text = "Bild wählen …" }, IsEnabled = element is not null };
+        AutomationProperties.SetName(_preview, T("Bild", "Picture"));
+        _pickPicture = new Button { Content = new IconLabel { Icon = "image", Text = T("Bild wählen …", "Choose picture …") }, IsEnabled = element is not null };
         _pickPicture.Click += async (_, _) => await PickPictureAsync();
-        _removePicture = new Button { Content = new IconLabel { Icon = "x", Text = "Entfernen" }, IsVisible = element?.Picture is not null };
+        _removePicture = new Button { Content = new IconLabel { Icon = "x", Text = T("Entfernen", "Remove") }, IsVisible = element?.Picture is not null };
         _removePicture.Click += (_, _) => SetPicture(null);
         var panel = new StackPanel { Spacing = 12, Children = { _preview, new ActionBar { Children = { _pickPicture, _removePicture } } } };
         var hint = element is null
-            ? "Lege den Eintrag zuerst an – dann kannst du ein Bild wählen."
-            : $"PNG, JPG oder ein anderes Bild; es wird auf höchstens {MaxPictureSize} Pixel verkleinert.";
-        return Field("Bild", panel, nameof(StoryElement.Picture), hint);
+            ? T("Lege den Eintrag zuerst an – dann kannst du ein Bild wählen.", "Create the entry first – then you can choose a picture.")
+            : F("PNG, JPG oder ein anderes Bild; es wird auf höchstens {0} Pixel verkleinert.", "PNG, JPG or another picture; it is scaled down to at most {0} pixels.", MaxPictureSize);
+        return Field(T("Bild", "Picture"), panel, nameof(StoryElement.Picture), hint);
     }
 
     private MatFormField ColorField(StoryElement? element)
@@ -895,10 +900,10 @@ public sealed class ElementForm : UserControl
         var palette = DataPalette.Colors;
         var index = element?.ColorIndex ?? ElementService.List(_projectId).Count % palette.Count;
         _colors = new PaletteSwatches { SelectedIndex = index };
-        AutomationProperties.SetName(_colors, "Farbe");
+        AutomationProperties.SetName(_colors, T("Farbe", "Color"));
         _colors.SelectionChanged += (_, _) => UpdatePreview();
         UpdatePreview();
-        return Field("Farbe", _colors, nameof(ElementInput.ColorIndex), "Die Farbe der Karte auf dem Denkbrett und auf dem Zeitstrahl.");
+        return Field(T("Farbe", "Color"), _colors, nameof(ElementInput.ColorIndex), T("Die Farbe der Karte auf dem Denkbrett und auf dem Zeitstrahl.", "The color of the card on the think board and on the timeline."));
     }
 
     private MatFormField KindField(ElementField field, StoryElement? element, bool alone)
@@ -925,13 +930,13 @@ public sealed class ElementForm : UserControl
         {
             var chapter = outline[index].Chapter;
             chapters[chapter.Id] = chapter.Id == Guid.Empty ? chapter.Title
-                : chapter.Title.Length > 0 ? $"Kapitel {index + 1} · {chapter.Title}" : $"Kapitel {index + 1}";
+                : chapter.Title.Length > 0 ? F("Kapitel {0} · {1}", "Chapter {0} · {1}", index + 1, chapter.Title) : F("Kapitel {0}", "Chapter {0}", index + 1);
         }
 
         var rows = ManuscriptService.ScenesOf(element)
             .Select(item => new SceneRow(
                 item.Scene.Id,
-                item.Scene.Title.Length > 0 ? item.Scene.Title : "Ohne Titel",
+                item.Scene.Title.Length > 0 ? item.Scene.Title : T("Ohne Titel", "Untitled"),
                 chapters.GetValueOrDefault(item.Scene.ChapterId, ""),
                 item.Mentions,
                 RolesIn(item.Scene, element.Id)))
@@ -945,7 +950,7 @@ public sealed class ElementForm : UserControl
             ItemTemplate = new FuncDataTemplate<SceneRow>((row, _) => row is null ? new Panel() : SceneRowView(row), supportsRecycling: false),
             IsVisible = rows.Count > 0,
         };
-        AutomationProperties.SetName(_scenes, "Szenen");
+        AutomationProperties.SetName(_scenes, T("Szenen", "Scenes"));
         _scenes.DoubleTapped += (_, _) => OpenSelectedScene();
         _scenes.AddHandler(KeyDownEvent, (_, e) =>
         {
@@ -956,18 +961,20 @@ public sealed class ElementForm : UserControl
             }
         }, RoutingStrategies.Bubble, handledEventsToo: true);
 
-        var names = ManuscriptService.NamesOf(element).Select(name => $"„{name}“");
+        var names = ManuscriptService.NamesOf(element).Select(name => IsGerman ? $"„{name}“" : $"“{name}”");
         var hint = new TextBlock
         {
             Text = rows.Count == 0
-                ? $"„{element.Name}“ kommt noch in keiner Szene vor: Keine Szene ist damit verknüpft, und der Text nennt es nicht (gesucht: {string.Join(", ", names)})."
-                : $"Die Szenen, die mit „{element.Name}“ verknüpft sind oder es im Text nennen (gesucht: {string.Join(", ", names)}). Ein Doppelklick öffnet die Szene im Manuskript.",
+                ? F("„{0}“ kommt noch in keiner Szene vor: Keine Szene ist damit verknüpft, und der Text nennt es nicht (gesucht: {1}).",
+                    "“{0}” does not appear in any scene yet: no scene is linked to it, and the text does not name it (searched for: {1}).", element.Name, string.Join(", ", names))
+                : F("Die Szenen, die mit „{0}“ verknüpft sind oder es im Text nennen (gesucht: {1}). Ein Doppelklick öffnet die Szene im Manuskript.",
+                    "The scenes linked to “{0}” or naming it in the text (searched for: {1}). A double-click opens the scene in the manuscript.", element.Name, string.Join(", ", names)),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 12),
         }.Themed("MatText.Muted");
         DockPanel.SetDock(hint, Dock.Top);
         var panel = new DockPanel { Margin = new Thickness(0, 12, 0, 0), Children = { hint, _scenes } };
-        return new TabItem { Header = $"Szenen ({rows.Count})", Content = LeftColumn(panel, 820) };
+        return new TabItem { Header = F("Szenen ({0})", "Scenes ({0})", rows.Count), Content = LeftColumn(panel, 820) };
     }
 
     private static Control SceneRowView(SceneRow row)
@@ -985,7 +992,7 @@ public sealed class ElementForm : UserControl
         var numbers = new StackPanel { Spacing = 3, HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(14, 0, 0, 0) };
         numbers.Children.Add(new TextBlock
         {
-            Text = row.Mentions switch { 0 => "nicht im Text", 1 => "1 Nennung", _ => $"{row.Mentions} Nennungen" },
+            Text = row.Mentions switch { 0 => T("nicht im Text", "not in the text"), 1 => T("1 Nennung", "1 mention"), _ => F("{0} Nennungen", "{0} mentions", row.Mentions) },
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Right,
         });
@@ -1006,17 +1013,17 @@ public sealed class ElementForm : UserControl
         var roles = new List<string>();
         if (scene.PovId == id)
         {
-            roles.Add("Erzählperspektive");
+            roles.Add(T("Erzählperspektive", "Point of view"));
         }
 
         if (scene.CharacterIds.Contains(id))
         {
-            roles.Add("tritt auf");
+            roles.Add(T("tritt auf", "appears"));
         }
 
         if (scene.PlaceId == id)
         {
-            roles.Add("Schauplatz");
+            roles.Add(T("Schauplatz", "Setting"));
         }
 
         return string.Join(" · ", roles);
@@ -1111,7 +1118,7 @@ public sealed class ElementForm : UserControl
             return;
         }
 
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Bild wählen", AllowMultiple = false, FileTypeFilter = [FilePickerFileTypes.ImageAll] });
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = T("Bild wählen", "Choose picture"), AllowMultiple = false, FileTypeFilter = [FilePickerFileTypes.ImageAll] });
         if (files.Count == 0)
         {
             return;
@@ -1127,7 +1134,7 @@ public sealed class ElementForm : UserControl
         catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or IOException or NotSupportedException or UnauthorizedAccessException)
         {
             Log.Warning($"A picture could not be read: {exception.GetType().Name}");
-            ShowError(new BusinessException("Das Bild konnte nicht gelesen werden. Wähle ein PNG-, JPG- oder BMP-Bild.", nameof(StoryElement.Picture)));
+            ShowError(new BusinessException(T("Das Bild konnte nicht gelesen werden. Wähle ein PNG-, JPG- oder BMP-Bild.", "The picture could not be read. Choose a PNG, JPG or BMP picture."), nameof(StoryElement.Picture)));
             return;
         }
 
@@ -1159,20 +1166,20 @@ public sealed class ElementForm : UserControl
 
     private static string NewTitleOf(ElementKind kind) => kind switch
     {
-        ElementKind.Character => "Neue Figur",
-        ElementKind.Place => "Neuer Ort",
-        ElementKind.Item => "Neuer Gegenstand",
-        ElementKind.Group => "Neue Gruppe",
-        _ => "Neue Notiz",
+        ElementKind.Character => T("Neue Figur", "New character"),
+        ElementKind.Place => T("Neuer Ort", "New place"),
+        ElementKind.Item => T("Neuer Gegenstand", "New item"),
+        ElementKind.Group => T("Neue Gruppe", "New group"),
+        _ => T("Neue Notiz", "New note"),
     };
 
     private static string RoleHintOf(ElementKind kind) => kind switch
     {
-        ElementKind.Character => "Wähle eine Rolle oder schreib eine eigene.",
-        ElementKind.Place => "z. B. Stadt, Haus, Landschaft",
-        ElementKind.Item => "z. B. Waffe, Brief, Schmuckstück",
-        ElementKind.Group => "z. B. Familie, Firma, Orden",
-        _ => "z. B. Recherche, Idee, Quelle",
+        ElementKind.Character => T("Wähle eine Rolle oder schreib eine eigene.", "Choose a role or write your own."),
+        ElementKind.Place => T("z. B. Stadt, Haus, Landschaft", "e.g. city, house, landscape"),
+        ElementKind.Item => T("z. B. Waffe, Brief, Schmuckstück", "e.g. weapon, letter, piece of jewelry"),
+        ElementKind.Group => T("z. B. Familie, Firma, Orden", "e.g. family, company, order"),
+        _ => T("z. B. Recherche, Idee, Quelle", "e.g. research, idea, source"),
     };
 
     private static MatFormField Field(string label, Control content, string field, string? hint = null)

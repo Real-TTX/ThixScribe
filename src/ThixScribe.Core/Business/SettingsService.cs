@@ -71,48 +71,48 @@ public static class SettingsService
     {
         if (!Enum.IsDefined(settings.Theme) || !Enum.IsDefined(settings.EditorFont) || !Enum.IsDefined(settings.Backup))
         {
-            throw new BusinessException("Diese Auswahl gibt es nicht.");
+            throw new BusinessException(T("Diese Auswahl gibt es nicht.", "This choice does not exist."));
         }
 
         if (!AppSettings.FontSizeChoices.Contains(settings.EditorFontSize))
         {
-            throw new BusinessException("Diese Schriftgröße gibt es nicht.", nameof(AppSettings.EditorFontSize));
+            throw new BusinessException(T("Diese Schriftgröße gibt es nicht.", "This font size does not exist."), nameof(AppSettings.EditorFontSize));
         }
 
         if (!AppSettings.LineSpacingChoices.Contains(settings.LineSpacing))
         {
-            throw new BusinessException("Diesen Zeilenabstand gibt es nicht.", nameof(AppSettings.LineSpacing));
+            throw new BusinessException(T("Diesen Zeilenabstand gibt es nicht.", "This line spacing does not exist."), nameof(AppSettings.LineSpacing));
         }
 
         if (!AppSettings.TextWidthChoices.Contains(settings.TextWidth))
         {
-            throw new BusinessException("Diese Textbreite gibt es nicht.", nameof(AppSettings.TextWidth));
+            throw new BusinessException(T("Diese Textbreite gibt es nicht.", "This text width does not exist."), nameof(AppSettings.TextWidth));
         }
 
         if (!AppSettings.KeepBackupChoices.Contains(settings.KeepBackups))
         {
-            throw new BusinessException("Diese Anzahl gibt es nicht.", nameof(AppSettings.KeepBackups));
+            throw new BusinessException(T("Diese Anzahl gibt es nicht.", "This number does not exist."), nameof(AppSettings.KeepBackups));
         }
 
         if (settings.DefaultDailyGoal is < 0 or > ProjectService.MaxDailyGoal)
         {
-            throw new BusinessException($"Das Tagesziel muss zwischen 0 und {ProjectService.MaxDailyGoal:N0} Wörtern liegen.", nameof(AppSettings.DefaultDailyGoal));
+            throw new BusinessException(F("Das Tagesziel muss zwischen 0 und {0:N0} Wörtern liegen.", "The daily goal must be between 0 and {0:N0} words.", ProjectService.MaxDailyGoal), nameof(AppSettings.DefaultDailyGoal));
         }
 
         if (settings.ReminderMinutes is < 0 or >= 24 * 60)
         {
-            throw new BusinessException("Bitte eine Uhrzeit zwischen 00:00 und 23:59 wählen.", nameof(AppSettings.ReminderMinutes));
+            throw new BusinessException(T("Bitte eine Uhrzeit zwischen 00:00 und 23:59 wählen.", "Please choose a time between 00:00 and 23:59."), nameof(AppSettings.ReminderMinutes));
         }
 
         if (settings.BackupFolder.Length > 0 && !Path.IsPathFullyQualified(settings.BackupFolder))
         {
-            throw new BusinessException("Bitte einen vollständigen Ordner wählen.", nameof(AppSettings.BackupFolder));
+            throw new BusinessException(T("Bitte einen vollständigen Ordner wählen.", "Please choose a full folder path."), nameof(AppSettings.BackupFolder));
         }
 
         var known = Enum.GetNames<FindingKind>().ToHashSet();
         if (settings.MarkedFindings.Any(name => !known.Contains(name)))
         {
-            throw new BusinessException("Diese Art von Hinweis gibt es nicht.", nameof(AppSettings.MarkedFindings));
+            throw new BusinessException(T("Diese Art von Hinweis gibt es nicht.", "This kind of finding does not exist."), nameof(AppSettings.MarkedFindings));
         }
     }
 }

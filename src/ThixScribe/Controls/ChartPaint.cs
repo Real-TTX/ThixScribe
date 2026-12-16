@@ -98,8 +98,10 @@ internal static class ChartPaint
         return geometry;
     }
 
-    /// <summary>"12.345" (German thousands); "−120" with a real minus.</summary>
-    public static string Number(double value) => value < 0 ? "−" + (-value).ToString("N0", German) : value.ToString("N0", German);
+    /// <summary>"12.345" (German thousands; the culture's in English); "−120" with a real minus.</summary>
+    public static string Number(double value) => value < 0 ? "−" + (-value).ToString("N0", NumberCulture) : value.ToString("N0", NumberCulture);
+
+    private static CultureInfo NumberCulture => IsGerman ? German : Culture;
 
     private static void Corner(StreamGeometryContext context, double radius, Point end)
     {

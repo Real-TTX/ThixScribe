@@ -199,11 +199,11 @@ public static class ProblemReports
 
     private static void ShowMessageBox(Exception? exception, string? path)
     {
-        var text = $"ThixScribe wurde wegen eines unerwarteten Fehlers beendet.\n\n{exception?.GetType().FullName}: {exception?.Message}\n\n" +
-                   (path is null ? "" : $"Der vollständige Bericht liegt hier:\n{path}\n\n") +
-                   "Strg+C kopiert diese Meldung.";
+        var text = T("ThixScribe wurde wegen eines unerwarteten Fehlers beendet.", "ThixScribe was ended by an unexpected error.") + $"\n\n{exception?.GetType().FullName}: {exception?.Message}\n\n" +
+                   (path is null ? "" : F("Der vollständige Bericht liegt hier:\n{0}\n\n", "The full report is here:\n{0}\n\n", path)) +
+                   T("Strg+C kopiert diese Meldung.", "Ctrl+C copies this message.");
         const uint iconError = 0x10, topMost = 0x40000, setForeground = 0x10000;
-        _ = MessageBoxW(IntPtr.Zero, text, "ThixScribe – unerwarteter Fehler", iconError | topMost | setForeground);
+        _ = MessageBoxW(IntPtr.Zero, text, T("ThixScribe – unerwarteter Fehler", "ThixScribe – unexpected error"), iconError | topMost | setForeground);
     }
 
     /// <summary>A dump with the private memory (managed heap) and thread data: enough for the managed stacks of every thread.</summary>

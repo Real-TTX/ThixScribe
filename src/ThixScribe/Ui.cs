@@ -40,7 +40,7 @@ internal static class Ui
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
-    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new("Strg", Avalonia.Input.KeyModifiers.Control);
+    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
     /// <summary>Tests see what would be opened instead of starting the browser.</summary>
     internal static Action<string>? OpenExternalForTests { get; set; }
@@ -69,37 +69,55 @@ internal static class Ui
         }
     }
 
-    /// <summary>"vor 3 Min." / "14:28" / "Gestern, 17:56" / "12.11., 09:14" / "12.11.2025".</summary>
+    /// <summary>"vor 3 Min." / "14:28" / "Gestern, 17:56" / "12.11., 09:14" / "12.11.2025" (in English the formats of the culture: "2:28 PM", "Yesterday, 5:56 PM", "Nov 12, 9:14 AM", "11/12/2025").</summary>
     public static string FormatTime(DateTimeOffset value)
     {
         var local = value.ToLocalTime();
         var today = AppClock.Today;
+        var culture = MatDesktop.MatLanguage.Culture;
         if (local.Date == today)
         {
-            return local.ToString("HH:mm");
+            return IsGerman ? local.ToString("HH:mm") : local.ToString("t", culture);
         }
 
         if (local.Date == today.AddDays(-1))
         {
-            return $"Gestern, {local:HH:mm}";
+            return IsGerman ? $"Gestern, {local:HH:mm}" : $"Yesterday, {local.ToString("t", culture)}";
+        }
+
+        if (!IsGerman)
+        {
+            return local.Year == today.Year ? $"{local.ToString(ShortMonthDay(culture), culture)}, {local.ToString("t", culture)}" : local.ToString("d", culture);
         }
 
         return local.Year == today.Year ? local.ToString("dd.MM., HH:mm") : local.ToString("dd.MM.yyyy");
     }
 
-    /// <summary>"Heute, 13:47" or "12.11.2026, 13:47".</summary>
+    /// <summary>"Heute, 13:47" or "12.11.2026, 13:47" (in English "Today, 1:47 PM" or the culture's "g").</summary>
     public static string FormatDateTime(DateTimeOffset value)
     {
         var local = value.ToLocalTime();
+        var culture = MatDesktop.MatLanguage.Culture;
         if (local.Date == AppClock.Today)
         {
-            return $"Heute, {local:HH:mm}";
+            return IsGerman ? $"Heute, {local:HH:mm}" : $"Today, {local.ToString("t", culture)}";
+        }
+
+        if (!IsGerman)
+        {
+            return local.Date == AppClock.Today.AddDays(-1) ? $"Yesterday, {local.ToString("t", culture)}" : local.ToString("g", culture);
         }
 
         return local.Date == AppClock.Today.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm");
     }
 
+    /// <summary>The month and day of the culture with a short month name ("Nov 12", "12 Nov").</summary>
+    private static string ShortMonthDay(System.Globalization.CultureInfo culture) => culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM");
+
     private static readonly System.Globalization.CultureInfo German = System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+
+    /// <summary>The culture of the numbers a person reads: German as it always was, else the culture in force.</summary>
+    private static System.Globalization.CultureInfo Numbers => IsGerman ? German : MatDesktop.MatLanguage.Culture;
 
     /// <summary>"0 B", "512 B", "12,3 KB", "4,56 MB", "123 GB", "1,23 TB" (1 KB = 1024 B, as Explorer and Finder count on their drives).</summary>
     public static string FormatSize(long bytes)
@@ -120,7 +138,7 @@ internal static class Ui
         }
 
         var format = value >= 100 ? "0" : value >= 10 ? "0.0" : "0.00";
-        return sign + value.ToString(format, German) + " " + units[unit];
+        return sign + value.ToString(format, Numbers) + " " + units[unit];
     }
 
     /// <summary>"+1,20 GB", "−340 MB", "±0 B".</summary>
@@ -131,17 +149,19 @@ internal static class Ui
         _ => "±0 B",
     };
 
-    /// <summary>"1.234.567" (German thousands).</summary>
-    public static string FormatCount(long count) => count.ToString("N0", German);
+    /// <summary>"1.234.567" (German thousands; in English the culture's).</summary>
+    public static string FormatCount(long count) => count.ToString("N0", Numbers);
 
-    /// <summary>"12,5 %".</summary>
+    /// <summary>"12,5 %" (in English "12.5%").</summary>
     public static string FormatShare(long part, long whole) =>
-        whole <= 0 ? "–" : (100.0 * part / whole).ToString(part * 1000 < whole ? "0.0" : "0.#", German) + " %";
+        whole <= 0 ? "–" : (100.0 * part / whole).ToString(part * 1000 < whole ? "0.0" : "0.#", Numbers) + (IsGerman ? " %" : "%");
 
-    /// <summary>"3 Min. 12 s", "45 s".</summary>
+    /// <summary>"3 Min. 12 s", "45 s" (in English "3 min 12 s", "2 h 5 min").</summary>
     public static string FormatDuration(TimeSpan duration) => duration.TotalSeconds < 60
         ? $"{Math.Max(0, duration.TotalSeconds):0} s"
-        : duration.TotalMinutes < 60 ? $"{(int)duration.TotalMinutes} Min. {duration.Seconds} s" : $"{(int)duration.TotalHours} Std. {duration.Minutes} Min.";
+        : duration.TotalMinutes < 60
+            ? F("{0} Min. {1} s", "{0} min {1} s", (int)duration.TotalMinutes, duration.Seconds)
+            : F("{0} Std. {1} Min.", "{0} h {1} min", (int)duration.TotalHours, duration.Minutes);
 
     /// <summary>Copies a text to the clipboard of the window of <paramref name="control"/>.</summary>
     public static async Task CopyTextAsync(Control control, string text)

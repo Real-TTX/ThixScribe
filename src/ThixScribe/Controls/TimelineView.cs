@@ -97,7 +97,7 @@ public sealed class TimelineView : Control
     public TimelineView()
     {
         ClipToBounds = true;
-        AutomationProperties.SetName(this, "Zeitstrahl");
+        AutomationProperties.SetName(this, T("Zeitstrahl", "Timeline"));
         ActualThemeVariantChanged += (_, _) =>
         {
             _textDirty = true;
@@ -790,14 +790,14 @@ public sealed class TimelineView : Control
         panel.Children.Add(new TextBlock { Text = $"{StoryDates.Weekday(item.Start)}, {StoryDates.When(item)}", TextWrapping = TextWrapping.Wrap });
         if (item.DurationMinutes > 0)
         {
-            panel.Children.Add(new TextBlock { Text = $"Dauer: {StoryDates.Duration(item.DurationMinutes)}" });
+            panel.Children.Add(new TextBlock { Text = F("Dauer: {0}", "Duration: {0}", StoryDates.Duration(item.DurationMinutes)) });
         }
 
-        panel.Children.Add(new TextBlock { Text = $"Handlungsstrang: {TimelineService.TrackOf(item)}", TextWrapping = TextWrapping.Wrap });
+        panel.Children.Add(new TextBlock { Text = F("Handlungsstrang: {0}", "Plot line: {0}", TimelineService.TrackOf(item)), TextWrapping = TextWrapping.Wrap });
         var names = item.ElementIds.Select(id => _names.TryGetValue(id, out var name) ? name : null).OfType<string>().ToList();
         if (names.Count > 0)
         {
-            panel.Children.Add(new TextBlock { Text = $"Beteiligte: {string.Join(", ", names)}", TextWrapping = TextWrapping.Wrap });
+            panel.Children.Add(new TextBlock { Text = F("Beteiligte: {0}", "Involved: {0}", string.Join(", ", names)), TextWrapping = TextWrapping.Wrap });
         }
 
         if (item.Description.Length > 0)
@@ -913,7 +913,7 @@ public sealed class TimelineView : Control
         var ink = Brush("Mat.Text");
         var muted = Brush("Mat.TextMuted");
         context.FillRectangle(Brush("Mat.Surface"), new Rect(0, 0, bounds.Width, AxisHeight));
-        context.DrawText(Text("Handlungsstrang", regular, SmallFontSize, Brush("Mat.TextFaint"), _labelWidth - 24), new Point(16, AxisHeight - 22));
+        context.DrawText(Text(T("Handlungsstrang", "Plot line"), regular, SmallFontSize, Brush("Mat.TextFaint"), _labelWidth - 24), new Point(16, AxisHeight - 22));
         var bottom = Snap(AxisHeight - 1);
         context.DrawLine(line, new Point(0, bottom), new Point(bounds.Width, bottom));
 
@@ -982,9 +982,9 @@ public sealed class TimelineView : Control
 
     private static string CountText(int count) => count switch
     {
-        0 => "noch leer",
-        1 => "1 Ereignis",
-        _ => $"{count} Ereignisse",
+        0 => T("noch leer", "empty so far"),
+        1 => T("1 Ereignis", "1 event"),
+        _ => F("{0} Ereignisse", "{0} events", count),
     };
 
     /// <summary>A brush of MatDesktop's theme in the mode the view shows.</summary>
@@ -1131,7 +1131,7 @@ public sealed class TimelineView : Control
     private static string TickLabel(TickUnit unit, DateTime date) => unit switch
     {
         TickUnit.Minute or TickUnit.Hour => StoryDates.Time(date),
-        TickUnit.Day or TickUnit.Week => $"{date.Day:00}.{date.Month:00}.",
+        TickUnit.Day or TickUnit.Week => StoryDates.DayMonth(date),
         TickUnit.Month => StoryDates.ShortMonth(date.Month),
         _ => date.Year.ToString(CultureInfo.InvariantCulture),
     };
@@ -1191,7 +1191,7 @@ public sealed class TimelineView : Control
 
 /// <summary>
 /// Story dates in German, for any year from 1 to 9999 (no culture needed, no weekday abbreviations that differ between systems):
-/// "14.03.1912", "14.03.1912, 14:30", "14. März 1912", "März 1912", "2 Std. 30 Min.".
+/// "14.03.1912", "14.03.1912, 14:30", "14. März 1912", "März 1912", "2 Std. 30 Min."; in English the formats of the culture in force.
 /// </summary>
 internal static class StoryDates
 {
@@ -1199,23 +1199,34 @@ internal static class StoryDates
     private static readonly string[] ShortMonths = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sept.", "Okt.", "Nov.", "Dez."];
     private static readonly string[] Weekdays = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 
-    public static string MonthName(int month) => Months[Math.Clamp(month, 1, 12) - 1];
+    private static DateTimeFormatInfo Formats => Culture.DateTimeFormat;
 
-    public static string ShortMonth(int month) => ShortMonths[Math.Clamp(month, 1, 12) - 1];
+    public static string MonthName(int month) => IsGerman ? Months[Math.Clamp(month, 1, 12) - 1] : Formats.GetMonthName(Math.Clamp(month, 1, 12));
 
-    public static string Weekday(DateTime date) => Weekdays[(int)date.DayOfWeek];
+    public static string ShortMonth(int month) => IsGerman ? ShortMonths[Math.Clamp(month, 1, 12) - 1] : Formats.GetAbbreviatedMonthName(Math.Clamp(month, 1, 12));
+
+    public static string Weekday(DateTime date) => IsGerman ? Weekdays[(int)date.DayOfWeek] : Formats.GetDayName(date.DayOfWeek);
 
     /// <summary>"14.03.1912".</summary>
-    public static string Date(DateTime date) => $"{date.Day:00}.{date.Month:00}.{date.Year.ToString(CultureInfo.InvariantCulture)}";
+    public static string Date(DateTime date) => IsGerman ? $"{date.Day:00}.{date.Month:00}.{date.Year.ToString(CultureInfo.InvariantCulture)}" : date.ToString("d", Culture);
+
+    /// <summary>"14.03." (a tick of the axis).</summary>
+    public static string DayMonth(DateTime date) => IsGerman
+        ? $"{date.Day:00}.{date.Month:00}."
+        : date.ToString(System.Text.RegularExpressions.Regex.Replace(Formats.ShortDatePattern, "^y+[^dM]*|[^dM]*y+", ""), Culture);
 
     /// <summary>"14:30".</summary>
-    public static string Time(DateTime date) => $"{date.Hour:00}:{date.Minute:00}";
+    public static string Time(DateTime date) => IsGerman ? $"{date.Hour:00}:{date.Minute:00}" : date.ToString("t", Culture);
 
     /// <summary>"14. März 1912".</summary>
-    public static string LongDate(DateTime date) => $"{date.Day}. {MonthName(date.Month)} {date.Year.ToString(CultureInfo.InvariantCulture)}";
+    public static string LongDate(DateTime date) => IsGerman
+        ? $"{date.Day}. {MonthName(date.Month)} {date.Year.ToString(CultureInfo.InvariantCulture)}"
+        : date.ToString(System.Text.RegularExpressions.Regex.Replace(Formats.LongDatePattern, "d{4}[^dMy]*", "").Trim().TrimEnd(','), Culture);
 
     /// <summary>"März 1912".</summary>
-    public static string MonthYear(DateTime date) => $"{MonthName(date.Month)} {date.Year.ToString(CultureInfo.InvariantCulture)}";
+    public static string MonthYear(DateTime date) => IsGerman
+        ? $"{MonthName(date.Month)} {date.Year.ToString(CultureInfo.InvariantCulture)}"
+        : date.ToString(Formats.YearMonthPattern, Culture);
 
     /// <summary>"14.03.1912", "14.03.1912, 14:30", "14.03.1912, 14:30 – 16:00", "14.03.1912, 23:10 – 15.03.1912, 02:00", "14.03.1912 – 16.03.1912".</summary>
     public static string When(TimelineEvent item)
@@ -1246,19 +1257,19 @@ internal static class StoryDates
         var parts = new List<string>();
         if (days > 0)
         {
-            parts.Add(days == 1 ? "1 Tag" : $"{days.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))} Tage");
+            parts.Add(days == 1 ? T("1 Tag", "1 day") : IsGerman ? $"{days.ToString("N0", CultureInfo.GetCultureInfo("de-DE"))} Tage" : $"{days.ToString("N0", Culture)} days");
         }
 
         if (hours > 0)
         {
-            parts.Add($"{hours} Std.");
+            parts.Add(F("{0} Std.", "{0} h", hours));
         }
 
         if (rest > 0 && days == 0)
         {
-            parts.Add($"{rest} Min.");
+            parts.Add(F("{0} Min.", "{0} min", rest));
         }
 
-        return parts.Count == 0 ? "0 Min." : string.Join(" ", parts);
+        return parts.Count == 0 ? T("0 Min.", "0 min") : string.Join(" ", parts);
     }
 }

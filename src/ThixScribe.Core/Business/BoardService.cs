@@ -26,7 +26,7 @@ public static class BoardService
         AccessGuard.EnsureWritable(projectId);
         if (elementId is { } id)
         {
-            AccessGuard.EnsureInProject<StoryElement>(id, projectId, "Dieser Eintrag");
+            AccessGuard.EnsureInProject<StoryElement>(id, projectId, T("Dieser Eintrag", "This entry"));
         }
 
         var now = AppClock.Stamp();
@@ -48,7 +48,7 @@ public static class BoardService
 
     public static BoardCard UpdateCard(Guid id, string text, int colorIndex)
     {
-        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, "Diese Karte");
+        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, T("Diese Karte", "This card"));
         var updated = card with { Text = CheckText(text), ColorIndex = CheckColor(colorIndex), UpdateDate = AppClock.Stamp() };
         ScribeStore.Save(updated);
         Changed(EntityKind.Card, project.Id, id);
@@ -57,7 +57,7 @@ public static class BoardService
 
     public static BoardCard MoveCard(Guid id, double x, double y, double? width = null)
     {
-        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, "Diese Karte");
+        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, T("Diese Karte", "This card"));
         var updated = card with { X = Clamp(x), Y = Clamp(y), Width = Math.Clamp(width ?? card.Width, 120, 600), UpdateDate = AppClock.Stamp() };
         ScribeStore.Save(updated);
         Changed(EntityKind.Card, project.Id, id);
@@ -67,7 +67,7 @@ public static class BoardService
     /// <summary>Deletes a card with its lines.</summary>
     public static void DeleteCard(Guid id)
     {
-        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, "Diese Karte");
+        var (card, project) = AccessGuard.EnsureWritable<BoardCard>(id, T("Diese Karte", "This card"));
         var now = AppClock.Stamp();
         var keep = SyncService.IsConnected;
         ScribeStore.InTransaction(() =>
@@ -87,15 +87,15 @@ public static class BoardService
     {
         if (fromId == toId)
         {
-            throw new BusinessException("Eine Karte lässt sich nicht mit sich selbst verbinden.");
+            throw new BusinessException(T("Eine Karte lässt sich nicht mit sich selbst verbinden.", "A card cannot be connected to itself."));
         }
 
-        var (from, project) = AccessGuard.EnsureWritable<BoardCard>(fromId, "Diese Karte");
-        AccessGuard.EnsureInProject<BoardCard>(toId, project.Id, "Die andere Karte");
+        var (from, project) = AccessGuard.EnsureWritable<BoardCard>(fromId, T("Diese Karte", "This card"));
+        AccessGuard.EnsureInProject<BoardCard>(toId, project.Id, T("Die andere Karte", "The other card"));
         label = (label ?? "").Trim();
         if (label.Length > 60)
         {
-            throw new BusinessException("Die Beschriftung darf höchstens 60 Zeichen haben.", nameof(BoardLink.Label));
+            throw new BusinessException(T("Die Beschriftung darf höchstens 60 Zeichen haben.", "A label can have at most 60 characters."), nameof(BoardLink.Label));
         }
 
         var now = AppClock.Stamp();
@@ -111,7 +111,7 @@ public static class BoardService
 
     public static void Unlink(Guid linkId)
     {
-        var (link, project) = AccessGuard.EnsureWritable<BoardLink>(linkId, "Diese Verbindung");
+        var (link, project) = AccessGuard.EnsureWritable<BoardLink>(linkId, T("Diese Verbindung", "This connection"));
         ScribeStore.Delete(EntityKind.Link, link.Id, AppClock.Stamp(), SyncService.IsConnected);
         Changed(EntityKind.Link, project.Id, null);
     }
@@ -121,7 +121,7 @@ public static class BoardService
         text = (text ?? "").Trim();
         if (text.Length > MaxTextLength)
         {
-            throw new BusinessException($"Der Text einer Karte darf höchstens {MaxTextLength} Zeichen haben.", nameof(BoardCard.Text));
+            throw new BusinessException(F("Der Text einer Karte darf höchstens {0} Zeichen haben.", "The text of a card can have at most {0} characters.", MaxTextLength), nameof(BoardCard.Text));
         }
 
         return text;
@@ -129,7 +129,7 @@ public static class BoardService
 
     private static int CheckColor(int colorIndex) => colorIndex is >= 0 and <= 7
         ? colorIndex
-        : throw new BusinessException("Diese Farbe gibt es nicht.", nameof(BoardCard.ColorIndex));
+        : throw new BusinessException(T("Diese Farbe gibt es nicht.", "This color does not exist."), nameof(BoardCard.ColorIndex));
 
     private static double Clamp(double value) => Math.Clamp(double.IsFinite(value) ? value : 0, 0, BoardSize - 120);
 

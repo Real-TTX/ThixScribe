@@ -47,7 +47,7 @@ public sealed partial class ScriptEditor : UserControl
         _editor.Padding = new Thickness(0, 28, 0, 28);
         _editor.Use(TextEditor.BackgroundProperty, "Mat.Surface");
         _editor.Use(TextEditor.ForegroundProperty, "Mat.Text");
-        AutomationProperties.SetName(_editor, "Text der Szene");
+        AutomationProperties.SetName(_editor, T("Text der Szene", "Text of the scene"));
 
         _emphasis = new EmphasisColorizer(this);
         _names = new NameColorizer(this);

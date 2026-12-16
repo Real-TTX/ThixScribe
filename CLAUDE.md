@@ -9,8 +9,9 @@ German author programs but our own: **projects** (books) with a **manuscript** o
 items, groups, research notes), a **timeline** on plot lines, a **think board**, a **style analysis** (repetitions, filler words, long
 sentences, passive voice, stock phrases, readability …), **goals** with statistics, the **export** (Word, PDF as Normseite or book page,
 EPUB, Markdown, text, HTML), project files and automatic **backups**. **MatCloud** (the cloud of all Thix apps, sibling repository
-`../MatCloud`, app id `scribe`, the **general sync**, no module of its own) keeps every project the same on every device. UI language German;
-code, comments and identifiers English.
+`../MatCloud`, app id `scribe`, the **general sync**, no module of its own) keeps every project the same on every device. UI in **German and English**
+(MatDesign docs/LANGUAGES.md): the system decides, the setting Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code,
+comments and identifiers English.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign: Fluent in the colours of the
 tokens, title bar, menu, tray, setup window), **AvaloniaEdit 11.4** (the editor of a scene), SQLite (Microsoft.Data.Sqlite), SkiaSharp (the
@@ -29,7 +30,7 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   `AnalysisAndGoalsPageTests`) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
   screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`); a test's main window
   only hides where closing it would end ThixScribe (`TestWindows.HiddenOnExit`).
-- **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images` draws every window headless (light, dark, 1x, natural size)
+- **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images [--language en]` draws every window headless (light, dark, 1x, natural size)
   from `SampleProjects` ("Der Leuchtturm von Kerrin") with pinned clock 30.11.2026 14:32, version 1.0.0, computer ANNA-PC: `setup-*`,
   `main-{projects,project,manuscript,focus,organizer,element,timeline,board,analysis,goals,export,settings,writing,cloud,cloud-code,about,folded}`,
   `toast`, `tray-icon-{windows,macos}`. A new page: add it to `Snapshot.cs` (and `FileNames`) – and look at the pictures.
@@ -37,7 +38,19 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   every export (also the PDF through Skia), the project file, the token store, COM shortcut, every window. CI runs it after every Windows publish.
 - **The MatCloud contract** (`src/ThixScribe.Core/MatCloud/`) is a COPY: never edit it here. Change it in MatCloud and copy it again with
   `node ../MatCloud/tools/contract-copy.js src/ThixScribe.Core`; `UiTests.The_copy_of_the_MatCloud_contract_is_unchanged` holds it.
-- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.5.1): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Szenen", "{0} scenes", n)` in
+  `src/ThixScribe` (global static using of `MatDesktop.MatLanguage`; `MatLanguage.T` in a generic class with a type parameter `T`), the same in
+  `src/ThixScribe.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML. `App.ApplyLanguage` (in `App.Initialize`, from `AppSettings.Language`;
+  `App.LanguageForTests` first) sets the cultures of the process; `Program.Main` starts with `MatRestart.WaitForPrevious`; dates and numbers a person
+  reads follow the culture (German output as before). Names a program makes once are made in the language in force (template chapters and scenes,
+  `Kapitel {n}` / `Chapter {n}`, `TimelineService.MainTrack`). Data stays as it is: the sample project "Der Leuchtturm von Kerrin" (a German manuscript),
+  the conflict copy "(Konflikt …)", the **style analysis's word lists and examples** (it reads German prose: filler words, stock phrases, passive,
+  Flesch-Amstad), the **exported documents** ("Kapitel 1: …", "ca. 87.500 Wörter" – `TextStatistics.FormatGerman`), names on the disk (`Sicherungen`,
+  `Manuskript`, `Projekt`), log lines and problem reports. Never change the German text of a pair without the tests (they read German: `GermanTexts`
+  pins German words and de-DE formats; `THIXSCRIBE_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push);
+  `LanguageTests` opens every page, tab and form in English and fails for a German word. Snapshots: `--language en` draws them in English (German
+  without it); the self test runs in German.
+- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.6.1): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
   The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in ThixScribe's own `MacOSPlatformOptions` – never `UseMatAppMenu`, Avalonia
   keeps only the last options of a type –, `MatAppMenu.Install` in `App.Initialize`): "Über ThixScribe" opens Über and "Einstellungen …" (⌘,)
   Einstellungen of the main window (`App.ShowMainWindow`: shown again when it was hidden), "ThixScribe beenden" (⌘Q) is `ExitApplication` like
@@ -104,8 +117,8 @@ src/ThixScribe          (Avalonia app)
                        editing, connecting, tiles for pan and zoom), BarChart, BarList, SegmentedBar, StatTile, TilePanel, ChartPaint (theme brushes,
                        the ordinal ramp), DataColors (brushes of the data palette), ActionBar, IconLabel, InfoBar, FormErrors
   Tray/ Setup/ Dialogs/  TrayIcon (write on, the projects, new project, back up now, sync), ThixScribeSetup, ConfirmDialog, ProblemReportDialog
-  Texts                the German words of the model values (statuses, genres)
-tests/ThixScribe.Tests  CoreTests, SyncTests, UiTests, the page tests, PlatformTests; FakeCloud = MatCloud's general sync in memory
+  Texts                the words of the model values (statuses, genres, words), German and English
+tests/ThixScribe.Tests  CoreTests, SyncTests, UiTests, the page tests, PlatformTests, LanguageTests (English), GermanTexts (German for the others); FakeCloud = MatCloud's general sync in memory
 ```
 
 ## Conventions

@@ -27,8 +27,8 @@ public sealed class SceneInspector : UserControl
     private readonly ComboBox _pov = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
     private readonly WrapPanel _characters = new() { Orientation = Orientation.Horizontal };
     private readonly ComboBox _place = new() { HorizontalAlignment = HorizontalAlignment.Stretch };
-    private readonly TextBox _storyTime = new() { Watermark = "z. B. Tag 3, abends" };
-    private readonly AutoCompleteBox _plotLine = new() { FilterMode = AutoCompleteFilterMode.ContainsOrdinal, MinimumPrefixLength = 0, Watermark = "Haupthandlung" };
+    private readonly TextBox _storyTime = new() { Watermark = T("z. B. Tag 3, abends", "e.g. day 3, evening") };
+    private readonly AutoCompleteBox _plotLine = new() { FilterMode = AutoCompleteFilterMode.ContainsOrdinal, MinimumPrefixLength = 0, Watermark = T("Haupthandlung", "Main plot") };
     private readonly NumericUpDown _targetWords = new() { Minimum = 0, Maximum = 200_000, Increment = 250, FormatString = "N0" };
     private readonly TextBox _synopsis = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90 };
     private readonly TextBox _notes = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 90 };
@@ -50,13 +50,13 @@ public sealed class SceneInspector : UserControl
     public SceneInspector()
     {
         AutomationProperties.SetName(_status, "Status");
-        AutomationProperties.SetName(_pov, "Sichtweise");
-        AutomationProperties.SetName(_place, "Ort");
+        AutomationProperties.SetName(_pov, T("Sichtweise", "Point of view"));
+        AutomationProperties.SetName(_place, T("Ort", "Place"));
         _detectedBox = new StackPanel
         {
             Spacing = 6,
             Margin = new Thickness(0, 4, 0, 12),
-            Children = { new TextBlock { Text = "Im Text erkannt, noch nicht verknüpft" }.Themed("MatText.FieldLabel"), _detected },
+            Children = { new TextBlock { Text = T("Im Text erkannt, noch nicht verknüpft", "Found in the text, not linked yet") }.Themed("MatText.FieldLabel"), _detected },
         };
 
         var scene = new StackPanel
@@ -64,17 +64,17 @@ public sealed class SceneInspector : UserControl
             Margin = new Thickness(0, 10, 4, 12),
             Children =
             {
-                Field("Titel", _title, nameof(SceneDetails.Title)),
+                Field(T("Titel", "Title"), _title, nameof(SceneDetails.Title)),
                 Field("Status", _status, nameof(SceneDetails.Status)),
-                Field("Sichtweise", _pov, nameof(SceneDetails.PovId), "Aus wessen Perspektive wird erzählt?"),
-                Field("Figuren", _characters, nameof(SceneDetails.CharacterIds), "Klicke an, wer in der Szene vorkommt."),
+                Field(T("Sichtweise", "Point of view"), _pov, nameof(SceneDetails.PovId), T("Aus wessen Perspektive wird erzählt?", "From whose point of view is it told?")),
+                Field(T("Figuren", "Characters"), _characters, nameof(SceneDetails.CharacterIds), T("Klicke an, wer in der Szene vorkommt.", "Click who appears in the scene.")),
                 _detectedBox,
-                Field("Ort", _place, nameof(SceneDetails.PlaceId)),
-                Field("Zeit in der Geschichte", _storyTime, nameof(SceneDetails.StoryTime)),
-                Field("Handlungsstrang", _plotLine, nameof(SceneDetails.PlotLine)),
-                Field("Wortziel der Szene", _targetWords, nameof(SceneDetails.TargetWords)),
-                Field("Zusammenfassung", _synopsis, nameof(SceneDetails.Synopsis), "Was passiert? Ein, zwei Sätze für den Überblick."),
-                Field("Notizen", _notes, nameof(SceneDetails.Notes)),
+                Field(T("Ort", "Place"), _place, nameof(SceneDetails.PlaceId)),
+                Field(T("Zeit in der Geschichte", "Time in the story"), _storyTime, nameof(SceneDetails.StoryTime)),
+                Field(T("Handlungsstrang", "Plot line"), _plotLine, nameof(SceneDetails.PlotLine)),
+                Field(T("Wortziel der Szene", "Word goal of the scene"), _targetWords, nameof(SceneDetails.TargetWords)),
+                Field(T("Zusammenfassung", "Summary"), _synopsis, nameof(SceneDetails.Synopsis), T("Was passiert? Ein, zwei Sätze für den Überblick.", "What happens? A sentence or two for the overview.")),
+                Field(T("Notizen", "Notes"), _notes, nameof(SceneDetails.Notes)),
             },
         };
         var chapter = new StackPanel
@@ -82,13 +82,13 @@ public sealed class SceneInspector : UserControl
             Margin = new Thickness(0, 10, 4, 12),
             Children =
             {
-                Field("Titel des Kapitels", _chapterTitle, "ChapterTitle"),
-                Field("Zusammenfassung", _chapterSynopsis, "ChapterSynopsis", "Worum geht es in diesem Kapitel?"),
+                Field(T("Titel des Kapitels", "Chapter title"), _chapterTitle, "ChapterTitle"),
+                Field(T("Zusammenfassung", "Summary"), _chapterSynopsis, "ChapterSynopsis", T("Worum geht es in diesem Kapitel?", "What is this chapter about?")),
                 _chapterNumbers.Themed("MatText.Muted"),
             },
         };
-        _sceneTab = new TabItem { Header = "Szene", Content = new ScrollViewer { Content = scene, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
-        _chapterTab = new TabItem { Header = "Kapitel", Content = new ScrollViewer { Content = chapter, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        _sceneTab = new TabItem { Header = T("Szene", "Scene"), Content = new ScrollViewer { Content = scene, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
+        _chapterTab = new TabItem { Header = T("Kapitel", "Chapter"), Content = new ScrollViewer { Content = chapter, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled } };
         _tabs.ItemsSource = new[] { _sceneTab, _chapterTab };
 
         foreach (var box in new[] { _title, _storyTime, _synopsis, _notes })
@@ -173,7 +173,7 @@ public sealed class SceneInspector : UserControl
 
     /// <summary>The words of the chapter for the tab "Kapitel".</summary>
     public void ShowChapterNumbers(int scenes, int words) =>
-        _chapterNumbers.Text = $"{scenes} {(scenes == 1 ? "Szene" : "Szenen")} · {Texts.Words(words)}";
+        _chapterNumbers.Text = (scenes == 1 ? T("1 Szene", "1 scene") : F("{0} Szenen", "{0} scenes", scenes)) + $" · {Texts.Words(words)}";
 
     /// <summary>The elements the text of the scene names that the scene does not link yet: one click links them.</summary>
     public void ShowDetected(IReadOnlyList<StoryElement> named)
@@ -186,7 +186,7 @@ public sealed class SceneInspector : UserControl
         foreach (var element in missing)
         {
             var add = new Button { Content = new IconLabel { Icon = ElementFields.IconOf(element.Kind), Text = element.Name }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Ghost");
-            ToolTip.SetTip(add, element.Kind == ElementKind.Place ? "Als Ort der Szene setzen" : "Zu den Figuren der Szene");
+            ToolTip.SetTip(add, element.Kind == ElementKind.Place ? T("Als Ort der Szene setzen", "Set as the place of the scene") : T("Zu den Figuren der Szene", "Add to the characters of the scene"));
             add.Click += (_, _) => Link(element);
             _detected.Children.Add(add);
         }
@@ -267,7 +267,7 @@ public sealed class SceneInspector : UserControl
         _characters.Children.Clear();
         if (characters.Count == 0)
         {
-            _characters.Children.Add(new TextBlock { Text = "Noch keine Figuren – lege sie unter „Figuren & Welt“ an.", TextWrapping = TextWrapping.Wrap }.Themed("MatText.Muted"));
+            _characters.Children.Add(new TextBlock { Text = T("Noch keine Figuren – lege sie unter „Figuren & Welt“ an.", "No characters yet – add them under “Characters & world”."), TextWrapping = TextWrapping.Wrap }.Themed("MatText.Muted"));
             return;
         }
 

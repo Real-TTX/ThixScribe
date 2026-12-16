@@ -38,21 +38,21 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     private readonly InfoBar _message = new();
     private readonly Grid _results = new() { RowDefinitions = new RowDefinitions("Auto,*") };
     private readonly TilePanel _tiles = new() { MinTileWidth = 150, Margin = new Thickness(0, 0, 0, 6) };
-    private readonly StatTile _words = new("file-text", "Wörter", compact: true);
-    private readonly StatTile _sentences = new("list", "Sätze", compact: true);
-    private readonly StatTile _averageSentence = new("activity", "Ø Satzlänge", compact: true);
-    private readonly StatTile _longestSentence = new("arrow-right", "Längster Satz", compact: true);
-    private readonly StatTile _readability = new("eye", "Lesbarkeit", compact: true);
-    private readonly StatTile _dialogue = new("message-square", "Dialoganteil", compact: true);
-    private readonly StatTile _variety = new("sparkles", "Wortvielfalt", compact: true);
-    private readonly StatTile _pages = new("file", "Normseiten", compact: true);
-    private readonly StatTile _readingTime = new("clock", "Lesezeit", compact: true);
+    private readonly StatTile _words = new("file-text", T("Wörter", "Words"), compact: true);
+    private readonly StatTile _sentences = new("list", T("Sätze", "Sentences"), compact: true);
+    private readonly StatTile _averageSentence = new("activity", T("Ø Satzlänge", "Ø sentence length"), compact: true);
+    private readonly StatTile _longestSentence = new("arrow-right", T("Längster Satz", "Longest sentence"), compact: true);
+    private readonly StatTile _readability = new("eye", T("Lesbarkeit", "Readability"), compact: true);
+    private readonly StatTile _dialogue = new("message-square", T("Dialoganteil", "Dialogue"), compact: true);
+    private readonly StatTile _variety = new("sparkles", T("Wortvielfalt", "Word variety"), compact: true);
+    private readonly StatTile _pages = new("file", T("Normseiten", "Standard pages"), compact: true);
+    private readonly StatTile _readingTime = new("clock", T("Lesezeit", "Reading time"), compact: true);
     private readonly TabControl _tabs = new();
     private readonly TabItem _findingsTab = new();
-    private readonly TextBlock _findingsHeader = new() { Text = "Hinweise" };
-    private readonly TextBox _search = new() { Width = 220, Watermark = "Hinweise durchsuchen" };
+    private readonly TextBlock _findingsHeader = new() { Text = T("Hinweise", "Findings") };
+    private readonly TextBox _search = new() { Width = 220, Watermark = T("Hinweise durchsuchen", "Search findings") };
     private readonly ComboBox _kindFilter = new() { MinWidth = 200 };
-    private readonly ComboBox _sort = new() { MinWidth = 210, ItemsSource = new[] { "Nach Stelle im Manuskript", "Nach Art" }, SelectedIndex = 0 };
+    private readonly ComboBox _sort = new() { MinWidth = 210, ItemsSource = new[] { T("Nach Stelle im Manuskript", "By place in the manuscript"), T("Nach Art", "By kind") }, SelectedIndex = 0 };
     private readonly ListBox _findings = new();
     private readonly TextBlock _findingsEmpty = new() { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, TextAlignment = TextAlignment.Center };
     private readonly TextBlock _count = new();
@@ -60,7 +60,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     private readonly BarList _chapterWords = new();
     private readonly BarList _chapterReadability = new() { Maximum = 100 };
     private readonly BarList _frequentWords = new() { MaxLabelWidth = 200 };
-    private readonly TextBlock _frequentEmpty = new() { Text = "Noch kein Text – hier stehen später die Wörter, die du am häufigsten benutzt." };
+    private readonly TextBlock _frequentEmpty = new() { Text = T("Noch kein Text – hier stehen später die Wörter, die du am häufigsten benutzt.", "No text yet – the words you use most often will be listed here later.") };
     private readonly ToggleSwitch _markSwitch = new() { OnContent = "", OffContent = "" };
     private readonly List<(FindingKind Kind, CheckBox Box)> _kindBoxes = [];
     private readonly InfoBar _markMessage = new();
@@ -80,10 +80,11 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _noProjectView = BuildNoProjectView();
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,*"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Analyse", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        page.Children.Add(new TextBlock { Text = T("Analyse", "Analysis"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
         var intro = new TextBlock
         {
-            Text = "Wie dein Text gebaut ist: Satzlängen, Lesbarkeit, Wiederholungen, Füllwörter und mehr. Die Analyse zeigt auf Stellen – ob du etwas änderst, entscheidest du.",
+            Text = T("Wie dein Text gebaut ist: Satzlängen, Lesbarkeit, Wiederholungen, Füllwörter und mehr. Die Analyse zeigt auf Stellen – ob du etwas änderst, entscheidest du.",
+                "How your text is built: sentence lengths, readability, repetitions, filler words and more. The analysis points to places – whether you change anything is up to you."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
             MaxWidth = 860,
@@ -203,7 +204,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
             FontWeight = scope.ChapterId is not null && scope.SceneId is null ? FontWeight.SemiBold : FontWeight.Normal,
         });
         _scope.SelectionBoxItemTemplate = new FuncDataTemplate<AnalysisScope>((scope, _) => new TextBlock { Text = scope?.FullTitle ?? "", TextTrimming = TextTrimming.CharacterEllipsis });
-        AutomationProperties.SetName(_scope, "Umfang der Analyse");
+        AutomationProperties.SetName(_scope, T("Umfang der Analyse", "Scope of the analysis"));
         _scope.SelectionChanged += (_, _) =>
         {
             if (!_isLoadingScope && _projectId is not null)
@@ -211,7 +212,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
                 _ = AnalyzeAsync();
             }
         };
-        _analyzeButton.Content = new IconLabel { Icon = "activity", Text = "Analysieren" };
+        _analyzeButton.Content = new IconLabel { Icon = "activity", Text = T("Analysieren", "Analyze") };
         _analyzeButton.Themed("MatButton.Primary");
         _analyzeButton.Click += (_, _) => _ = AnalyzeAsync();
         _progress.Themed("MatProgress");
@@ -234,9 +235,9 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _tabs.ItemsSource = new[]
         {
             _findingsTab,
-            new TabItem { Header = "Kapitel", Content = BuildChapters() },
-            new TabItem { Header = "Häufige Wörter", Content = BuildFrequentWords() },
-            new TabItem { Header = "Beim Schreiben markieren", Content = BuildMarking() },
+            new TabItem { Header = T("Kapitel", "Chapters"), Content = BuildChapters() },
+            new TabItem { Header = T("Häufige Wörter", "Frequent words"), Content = BuildFrequentWords() },
+            new TabItem { Header = T("Beim Schreiben markieren", "Mark while writing"), Content = BuildMarking() },
         };
         _tabs.SelectedIndex = 0;
 
@@ -256,14 +257,14 @@ public sealed class AnalysisPage : UserControl, IProjectPage
 
     private Control BuildNoProjectView()
     {
-        var button = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
+        var button = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
         button.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         return new StackPanel
         {
             Spacing = 12,
             Children =
             {
-                new TextBlock { Text = "Öffne zuerst ein Projekt – dann zeigt die Analyse, wie sein Text gebaut ist." }.Themed("MatText.Muted"),
+                new TextBlock { Text = T("Öffne zuerst ein Projekt – dann zeigt die Analyse, wie sein Text gebaut ist.", "Open a project first – then the analysis shows how its text is built.") }.Themed("MatText.Muted"),
                 button,
             },
         };
@@ -272,9 +273,9 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     private Control BuildFindings()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Hinweise durchsuchen");
-        AutomationProperties.SetName(_kindFilter, "Art der Hinweise");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_search, T("Hinweise durchsuchen", "Search findings"));
+        AutomationProperties.SetName(_kindFilter, T("Art der Hinweise", "Kind of findings"));
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => RefreshFindings();
         _kindFilter.SelectionChanged += (_, _) => RefreshFindings();
         _sort.SelectionChanged += (_, _) => RefreshFindings();
@@ -290,7 +291,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _findings.Theme = Ui.Theme("MatList");
         _findings.ItemContainerTheme = Ui.Theme("MatCardRow");
         _findings.ItemTemplate = new FuncDataTemplate<FindingRow>((row, _) => row is null ? new Panel() : Row(row), supportsRecycling: false);
-        AutomationProperties.SetName(_findings, "Hinweise");
+        AutomationProperties.SetName(_findings, T("Hinweise", "Findings"));
         _findings.SelectionChanged += (_, _) => UpdateActions();
         _findings.DoubleTapped += (_, _) => ShowSelectedInManuscript();
         // ListBox handles Enter itself: listen to handled events too
@@ -304,7 +305,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         }, RoutingStrategies.Bubble, handledEventsToo: true);
         _findingsEmpty.Themed("MatText.Muted");
 
-        _showButton.Content = new IconLabel { Icon = "file-text", Text = "Im Manuskript zeigen" };
+        _showButton.Content = new IconLabel { Icon = "file-text", Text = T("Im Manuskript zeigen", "Show in the manuscript") };
         _showButton.Themed("MatButton.Primary");
         _showButton.Click += (_, _) => ShowSelectedInManuscript();
         var actions = new ActionBar { Children = { _showButton } };
@@ -329,8 +330,9 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     private Control BuildChapters()
     {
         var cards = new TilePanel { MinTileWidth = 340, Spacing = 16 };
-        cards.Children.Add(Card("Wörter je Kapitel", "Wie lang die Kapitel sind – in der Reihenfolge des Manuskripts.", _chapterWords));
-        cards.Children.Add(Card("Lesbarkeit je Kapitel", "Flesch-Wert von 0 (sehr schwer) bis 100 (sehr leicht); Romane liegen oft zwischen 60 und 80.", _chapterReadability));
+        cards.Children.Add(Card(T("Wörter je Kapitel", "Words per chapter"), T("Wie lang die Kapitel sind – in der Reihenfolge des Manuskripts.", "How long the chapters are – in the order of the manuscript."), _chapterWords));
+        cards.Children.Add(Card(T("Lesbarkeit je Kapitel", "Readability per chapter"),
+            T("Flesch-Wert von 0 (sehr schwer) bis 100 (sehr leicht); Romane liegen oft zwischen 60 und 80.", "Flesch score from 0 (very hard) to 100 (very easy); novels often lie between 60 and 80."), _chapterReadability));
         return Scroller(cards);
     }
 
@@ -338,7 +340,8 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     {
         _frequentEmpty.Themed("MatText.Muted");
         var content = new StackPanel { Children = { _frequentWords, _frequentEmpty } };
-        var card = Card("Häufige Wörter", "Die Inhaltswörter, die am häufigsten vorkommen (ohne Artikel, Pronomen und andere kleine Wörter).", content);
+        var card = Card(T("Häufige Wörter", "Frequent words"),
+            T("Die Inhaltswörter, die am häufigsten vorkommen (ohne Artikel, Pronomen und andere kleine Wörter).", "The content words that occur most often (without articles, pronouns and other small words)."), content);
         card.MaxWidth = 720;
         card.HorizontalAlignment = HorizontalAlignment.Left;
         return Scroller(card);
@@ -346,17 +349,18 @@ public sealed class AnalysisPage : UserControl, IProjectPage
 
     private Control BuildMarking()
     {
-        AutomationProperties.SetName(_markSwitch, "Stil beim Schreiben markieren");
+        AutomationProperties.SetName(_markSwitch, T("Stil beim Schreiben markieren", "Mark style while writing"));
         _markSwitch.IsCheckedChanged += (_, _) => ApplySetting(() => SettingsService.Update(settings => settings with { MarkStyleWhileWriting = _markSwitch.IsChecked == true }));
         var panel = new StackPanel { MaxWidth = 760, HorizontalAlignment = HorizontalAlignment.Left, Spacing = 4 };
         panel.Children.Add(_markMessage);
         panel.Children.Add(new MatSettingRow
         {
-            Title = "Stil beim Schreiben markieren",
-            Description = "Der Editor unterstreicht die Hinweise der Analyse, während du schreibst – zart, damit sie nicht stören.",
+            Title = T("Stil beim Schreiben markieren", "Mark style while writing"),
+            Description = T("Der Editor unterstreicht die Hinweise der Analyse, während du schreibst – zart, damit sie nicht stören.",
+                "The editor underlines the findings of the analysis while you write – softly, so that they do not disturb you."),
             Content = _markSwitch,
         });
-        panel.Children.Add(new TextBlock { Text = "Diese Hinweise markieren", Margin = new Thickness(0, 14, 0, 6) }.Themed("MatText.FieldLabel"));
+        panel.Children.Add(new TextBlock { Text = T("Diese Hinweise markieren", "Mark these findings"), Margin = new Thickness(0, 14, 0, 6) }.Themed("MatText.FieldLabel"));
         foreach (var kind in Enum.GetValues<FindingKind>())
         {
             var box = new CheckBox
@@ -462,14 +466,14 @@ public sealed class AnalysisPage : UserControl, IProjectPage
 
             Report = report;
             ShowReport(report, chapters);
-            _stand = $"Stand {AppClock.Now:HH:mm} · {scope.FullTitle}";
+            _stand = IsGerman ? $"Stand {AppClock.Now:HH:mm} · {scope.FullTitle}" : $"As of {AppClock.Now.ToString("t", MatLanguage.Culture)} · {scope.FullTitle}";
         }
         catch (Exception exception) when (exception is BusinessException or InvalidOperationException or ArgumentException)
         {
             Log.Warning($"The style analysis failed: {exception.Message}");
             if (run == _run)
             {
-                _message.Show(exception is BusinessException ? exception.Message : "Die Analyse ist nicht gelungen. Versuch es bitte noch einmal.", InfoSeverity.Error);
+                _message.Show(exception is BusinessException ? exception.Message : T("Die Analyse ist nicht gelungen. Versuch es bitte noch einmal.", "The analysis did not work. Please try again."), InfoSeverity.Error);
             }
         }
         finally
@@ -502,9 +506,9 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _analyzeButton.IsEnabled = !IsAnalyzing && _projectId is not null;
         _results.Opacity = IsAnalyzing && Report is not null ? 0.55 : 1;
         _state.Text = IsAnalyzing
-            ? "Analysiere …"
+            ? T("Analysiere …", "Analyzing …")
             : _isStale && Report is not null
-                ? "Der Text hat sich seit der Analyse geändert – „Analysieren“ zeigt den neuen Stand."
+                ? T("Der Text hat sich seit der Analyse geändert – „Analysieren“ zeigt den neuen Stand.", "The text has changed since the analysis – “Analyze” shows where it stands now.")
                 : _stand;
     }
 
@@ -519,7 +523,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         var scopes = new List<AnalysisScope> { AnalysisScope.Whole };
         foreach (var chapter in ManuscriptService.Outline(projectId))
         {
-            scopes.Add(new AnalysisScope(chapter.Chapter.Title, $"Kapitel: {chapter.Chapter.Title}", chapter.Chapter.Id, null));
+            scopes.Add(new AnalysisScope(chapter.Chapter.Title, F("Kapitel: {0}", "Chapter: {0}", chapter.Chapter.Title), chapter.Chapter.Id, null));
             scopes.AddRange(chapter.Scenes.Select(scene => new AnalysisScope(scene.Title, $"{chapter.Chapter.Title} › {scene.Title}", chapter.Chapter.Id, scene.Id)));
         }
 
@@ -548,7 +552,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         ShowNumbers(report?.Overall);
         var texts = chapters.SelectMany(chapter => chapter.Scenes).GroupBy(scene => scene.Id).ToDictionary(group => group.Key, group => group.First().Text);
         _rows = (report?.Findings ?? []).Select((finding, index) => new FindingRow(finding, index, texts.GetValueOrDefault(finding.SceneId, ""))).ToList();
-        _findingsHeader.Text = _rows.Count == 0 ? "Hinweise" : $"Hinweise ({TextStatistics.Format(_rows.Count)})";
+        _findingsHeader.Text = _rows.Count == 0 ? T("Hinweise", "Findings") : F("Hinweise ({0})", "Findings ({0})", TextStatistics.Format(_rows.Count));
 
         // the strip of the tabs keeps the width it measured for the header before: measure it again from the tab control down
         foreach (var layoutable in _findingsHeader.GetVisualAncestors().OfType<Layoutable>().TakeWhile(ancestor => ancestor != _tabs))
@@ -568,9 +572,10 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _chapterReadability.Show(perChapter.Select(chapter => new ListBar(
             chapter.Chapter,
             chapter.Words == 0 ? 0 : chapter.Readability,
-            chapter.Words == 0 ? "kein Text" : $"{chapter.Readability.ToString("0", German)} · {StyleAnalyzer.ReadabilityLabel(chapter.Readability)}")).ToList());
+            chapter.Words == 0 ? T("kein Text", "no text") : $"{chapter.Readability.ToString("0", Numbers)} · {StyleAnalyzer.ReadabilityLabel(chapter.Readability)}")).ToList());
         var frequent = report?.Overall.FrequentWords.Take(20).ToList() ?? [];
-        _frequentWords.Show(frequent.Select(word => new ListBar(word.Word, word.Count, $"{word.Count}×", $"„{word.Word}“ kommt {word.Count}-mal vor")).ToList());
+        _frequentWords.Show(frequent.Select(word => new ListBar(word.Word, word.Count, $"{word.Count}×",
+            word.Count == 1 ? F("„{0}“ kommt 1-mal vor", "“{0}” occurs once", word.Word) : F("„{0}“ kommt {1}-mal vor", "“{0}” occurs {1} times", word.Word, word.Count))).ToList());
         _frequentWords.IsVisible = frequent.Count > 0;
         _frequentEmpty.IsVisible = frequent.Count == 0;
     }
@@ -580,31 +585,32 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         var numbers = report?.Numbers;
         var hasText = numbers is { Words: > 0 };
         _words.Value = numbers is null ? "–" : TextStatistics.Format(numbers.Words);
-        _words.Detail = numbers is null ? "" : $"{TextStatistics.Format(numbers.Characters)} Zeichen";
+        _words.Detail = numbers is null ? "" : F("{0} Zeichen", "{0} characters", TextStatistics.Format(numbers.Characters));
         _sentences.Value = numbers is null ? "–" : TextStatistics.Format(numbers.Sentences);
-        _sentences.Detail = numbers is null ? "" : $"{TextStatistics.Format(numbers.Paragraphs)} {(numbers.Paragraphs == 1 ? "Absatz" : "Absätze")}";
-        _averageSentence.Value = hasText ? report!.AverageSentenceLength.ToString("0.0", German) : "–";
-        _averageSentence.Detail = "Wörter je Satz";
+        _sentences.Detail = numbers is null ? ""
+            : numbers.Paragraphs == 1 ? F("{0} Absatz", "{0} paragraph", TextStatistics.Format(numbers.Paragraphs)) : F("{0} Absätze", "{0} paragraphs", TextStatistics.Format(numbers.Paragraphs));
+        _averageSentence.Value = hasText ? report!.AverageSentenceLength.ToString("0.0", Numbers) : "–";
+        _averageSentence.Detail = T("Wörter je Satz", "words per sentence");
         _longestSentence.Value = hasText ? TextStatistics.Format(report!.LongestSentence) : "–";
         _longestSentence.Detail = hasText && report!.LongestSentence > StyleAnalyzer.LongSentenceWords
-            ? "Wörter – ein langer Satz"
-            : "Wörter";
-        _readability.Value = hasText ? report!.Readability.ToString("0", German) : "–";
+            ? T("Wörter – ein langer Satz", "words – a long sentence")
+            : T("Wörter", "words");
+        _readability.Value = hasText ? report!.Readability.ToString("0", Numbers) : "–";
         _readability.Detail = hasText ? $"{report!.ReadabilityLabel} · Flesch, 0–100" : "Flesch, 0–100";
         _dialogue.Value = hasText ? Percent(report!.DialogueShare) : "–";
-        _dialogue.Detail = "Text in Anführungszeichen";
+        _dialogue.Detail = T("Text in Anführungszeichen", "text in quotation marks");
         _variety.Value = hasText ? Percent(report!.LexicalVariety) : "–";
-        _variety.Detail = "verschiedene Wörter";
-        _pages.Value = numbers is null ? "–" : numbers.StandardPages.ToString(numbers.StandardPages < 10 ? "0.0" : "0", German);
-        _pages.Detail = "je 1.500 Zeichen";
+        _variety.Detail = T("verschiedene Wörter", "different words");
+        _pages.Value = numbers is null ? "–" : numbers.StandardPages.ToString(numbers.StandardPages < 10 ? "0.0" : "0", Numbers);
+        _pages.Detail = IsGerman ? "je 1.500 Zeichen" : F("je {0:N0} Zeichen", "{0:N0} characters each", 1500);
         _readingTime.Value = numbers is null ? "–" : ReadingTime(numbers.ReadingMinutes);
-        _readingTime.Detail = "bei 230 Wörtern pro Minute";
+        _readingTime.Detail = T("bei 230 Wörtern pro Minute", "at 230 words per minute");
     }
 
     private void LoadKindChoices()
     {
         var previous = (_kindFilter.SelectedItem as KindChoice)?.Kind;
-        var choices = new List<KindChoice> { new(null, $"Alle Arten ({TextStatistics.Format(_rows.Count)})") };
+        var choices = new List<KindChoice> { new(null, F("Alle Arten ({0})", "All kinds ({0})", TextStatistics.Format(_rows.Count))) };
         choices.AddRange(_rows.GroupBy(row => row.Finding.Finding.Kind).OrderBy(group => group.Key)
             .Select(group => new KindChoice(group.Key, $"{StyleAnalyzer.NameOf(group.Key)} ({TextStatistics.Format(group.Count())})")));
         _kindFilter.ItemsSource = choices;
@@ -632,27 +638,30 @@ public sealed class AnalysisPage : UserControl, IProjectPage
         _findings.ItemsSource = list;
         _findings.SelectedItem = selected is not null && list.Contains(selected) ? selected : list.FirstOrDefault();
         _count.Text = list.Count == _rows.Count
-            ? $"{TextStatistics.Format(_rows.Count)} {(_rows.Count == 1 ? "Hinweis" : "Hinweise")}"
-            : $"{TextStatistics.Format(list.Count)} von {TextStatistics.Format(_rows.Count)} Hinweisen";
+            ? _rows.Count == 1 ? F("{0} Hinweis", "{0} finding", TextStatistics.Format(_rows.Count)) : F("{0} Hinweise", "{0} findings", TextStatistics.Format(_rows.Count))
+            : F("{0} von {1} Hinweisen", "{0} of {1} findings", TextStatistics.Format(list.Count), TextStatistics.Format(_rows.Count));
         _findingsEmpty.Text = Report is null
             ? ""
             : _rows.Count == 0
-                ? Report.Overall.Numbers.Words == 0 ? "Hier steht noch kein Text." : "Keine Hinweise – die Analyse hat nichts gefunden."
-                : "Kein Hinweis passt zur Suche oder zur Art.";
+                ? Report.Overall.Numbers.Words == 0 ? T("Hier steht noch kein Text.", "There is no text here yet.") : T("Keine Hinweise – die Analyse hat nichts gefunden.", "No findings – the analysis found nothing.")
+                : T("Kein Hinweis passt zur Suche oder zur Art.", "No finding matches the search or the kind.");
         _findingsEmpty.IsVisible = list.Count == 0;
         UpdateActions();
     }
 
     private void UpdateActions() => _showButton.IsEnabled = _findings.SelectedItem is FindingRow;
 
-    private static string Percent(double share) => (100 * share).ToString("0", German) + " %";
+    /// <summary>The culture of the numbers a person reads: German as it always was, else the culture in force.</summary>
+    private static CultureInfo Numbers => IsGerman ? German : MatLanguage.Culture;
+
+    private static string Percent(double share) => (100 * share).ToString("0", Numbers) + (IsGerman ? " %" : "%");
 
     private static string ReadingTime(double minutes) => minutes switch
     {
-        <= 0 => "0 Min.",
-        < 1 => "< 1 Min.",
-        < 60 => $"{Math.Round(minutes):0} Min.",
-        _ => $"{(int)(minutes / 60)} Std. {(int)Math.Round(minutes % 60)} Min.",
+        <= 0 => T("0 Min.", "0 min"),
+        < 1 => T("< 1 Min.", "< 1 min"),
+        < 60 => IsGerman ? $"{Math.Round(minutes):0} Min." : $"{Math.Round(minutes):0} min",
+        _ => F("{0} Std. {1} Min.", "{0} h {1} min", (int)(minutes / 60), (int)Math.Round(minutes % 60)),
     };
 
     // ---- Marking while writing -----------------------------------------------------------------------------------
@@ -704,7 +713,8 @@ public sealed class AnalysisPage : UserControl, IProjectPage
             _isLoadingSettings = true;
             changed.IsChecked = true;
             _isLoadingSettings = false;
-            _markMessage.Show("Mindestens eine Art bleibt markiert. Wenn du gar keine Markierung möchtest, schalte sie oben aus.", InfoSeverity.Info);
+            _markMessage.Show(T("Mindestens eine Art bleibt markiert. Wenn du gar keine Markierung möchtest, schalte sie oben aus.",
+                "At least one kind stays marked. If you want no marks at all, turn them off above."), InfoSeverity.Info);
             return;
         }
 
@@ -735,7 +745,7 @@ public sealed class AnalysisPage : UserControl, IProjectPage
     /// <summary>What is analysed: the whole manuscript, a chapter or a scene.</summary>
     private sealed record AnalysisScope(string Title, string FullTitle, Guid? ChapterId, Guid? SceneId)
     {
-        public static AnalysisScope Whole { get; } = new("Ganzes Manuskript", "Ganzes Manuskript", null, null);
+        public static AnalysisScope Whole => new(T("Ganzes Manuskript", "Whole manuscript"), T("Ganzes Manuskript", "Whole manuscript"), null, null);
 
         public IReadOnlyList<ChapterOutline> Filter(IReadOnlyList<ChapterOutline> outline) => (ChapterId, SceneId) switch
         {

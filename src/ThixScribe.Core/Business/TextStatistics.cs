@@ -147,8 +147,11 @@ public static partial class TextStatistics
         return runs;
     }
 
-    /// <summary>"12.345" (German thousands).</summary>
-    public static string Format(int number) => number.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
+    /// <summary>A number a person reads in the language of the program: "12.345" (German thousands) when German, else in the culture in force ("12,345").</summary>
+    public static string Format(int number) => IsGerman ? FormatGerman(number) : number.ToString("N0", System.Globalization.CultureInfo.CurrentCulture);
+
+    /// <summary>"12.345" (German thousands) always: the exported documents, which stay German.</summary>
+    public static string FormatGerman(int number) => number.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("de-DE"));
 
     private static readonly HashSet<string> Abbreviations = new(StringComparer.OrdinalIgnoreCase)
     {

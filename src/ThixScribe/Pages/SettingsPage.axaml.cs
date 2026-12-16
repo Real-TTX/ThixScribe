@@ -34,10 +34,20 @@ public partial class SettingsPage : UserControl
     {
         InitializeComponent();
         FontSizeChoice.ItemsSource = AppSettings.FontSizeChoices.Select(size => $"{size} pt").ToList();
-        LineSpacingChoice.ItemsSource = AppSettings.LineSpacingChoices.Select(spacing => spacing.ToString("0.0#", System.Globalization.CultureInfo.GetCultureInfo("de-DE"))).ToList();
-        TextWidthChoice.ItemsSource = AppSettings.TextWidthChoices.Select(width => width switch { 0 => "Ganze Breite", <= 560 => "Schmal", <= 680 => "Buchseite", <= 780 => "Mittel", _ => "Breit" }).ToList();
-        KeepBackupsChoice.ItemsSource = AppSettings.KeepBackupChoices.Select(count => $"{count} je Projekt").ToList();
-        ReminderTimeChoice.ItemsSource = Enumerable.Range(6, 18).Select(hour => $"{hour:00}:00").ToList();
+        var numbers = IsGerman ? System.Globalization.CultureInfo.GetCultureInfo("de-DE") : MatLanguage.Culture;
+        LineSpacingChoice.ItemsSource = AppSettings.LineSpacingChoices.Select(spacing => spacing.ToString("0.0#", numbers)).ToList();
+        TextWidthChoice.ItemsSource = AppSettings.TextWidthChoices.Select(width => width switch
+        {
+            0 => T("Ganze Breite", "Full width"),
+            <= 560 => T("Schmal", "Narrow"),
+            <= 680 => T("Buchseite", "Book page"),
+            <= 780 => T("Mittel", "Medium"),
+            _ => T("Breit", "Wide"),
+        }).ToList();
+        KeepBackupsChoice.ItemsSource = AppSettings.KeepBackupChoices.Select(count => F("{0} je Projekt", "{0} per project", count)).ToList();
+        ReminderTimeChoice.ItemsSource = Enumerable.Range(6, 18).Select(hour => IsGerman ? $"{hour:00}:00" : DateTime.Today.AddHours(hour).ToString("t", MatLanguage.Culture)).ToList();
+        PolicyText.Text = T(@"Administratoren können ThixScribe per Richtlinie einschränken (LockConfiguration, DisableCloud, DisableUpdates) – unter Windows in HKLM\SOFTWARE\Policies\ThixScribe, unter macOS per Konfigurationsprofil info.schmoldt.thixscribe.",
+            @"Administrators can restrict ThixScribe by policy (LockConfiguration, DisableCloud, DisableUpdates) – on Windows in HKLM\SOFTWARE\Policies\ThixScribe, on macOS with the configuration profile info.schmoldt.thixscribe.");
 
         AutostartSwitch.IsCheckedChanged += (_, _) => Apply(() =>
         {
@@ -115,7 +125,7 @@ public partial class SettingsPage : UserControl
             BackupChoice.SelectedIndex = (int)settings.Backup;
             KeepBackupsChoice.SelectedIndex = AppSettings.KeepBackupChoices.ToList().IndexOf(settings.KeepBackups);
             BackupFolderRow.Description = BackupService.BackupFolder;
-            LastBackupText.Text = settings.LastBackup is { } lastBackup ? $"Zuletzt gesichert: {Ui.FormatDateTime(lastBackup)}" : "Noch keine Sicherung.";
+            LastBackupText.Text = settings.LastBackup is { } lastBackup ? F("Zuletzt gesichert: {0}", "Last backed up: {0}", Ui.FormatDateTime(lastBackup)) : T("Noch keine Sicherung.", "No backup yet.");
             ResetBackupFolderButton.IsVisible = settings.BackupFolder.Length > 0;
             foreach (var control in new Control[] { ThemeChoice, LanguageRow, ReminderSwitch, ReminderTimeChoice, DailyGoalBox, FontChoice, FontSizeChoice, LineSpacingChoice, TextWidthChoice,
                          TypewriterSwitch, MarkStyleSwitch, BackupChoice, KeepBackupsChoice, ChooseBackupFolderButton, ResetBackupFolderButton, CheckUpdatesSwitch, AutoInstallSwitch })
@@ -128,9 +138,9 @@ public partial class SettingsPage : UserControl
             InstalledVersionText.Text = MatVersion.Value(AppInfo.Version, AppInfo.Channel);
             ChannelText.Text = AppInfo.Channel switch
             {
-                "release" => "Release (Branch main)",
-                "nightly" => "Nightly (Branch dev)",
-                _ => "Lokaler Build – keine Updates",
+                "release" => T("Release (Branch main)", "Release (branch main)"),
+                "nightly" => T("Nightly (Branch dev)", "Nightly (branch dev)"),
+                _ => T("Lokaler Build – keine Updates", "Local build – no updates"),
             };
             LastCheckText.Text = UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–";
             CheckUpdateButton.IsEnabled = UpdateService.CanUpdate;
@@ -155,7 +165,8 @@ public partial class SettingsPage : UserControl
         CloudLogin.IsEnabled = !AccessPolicy.IsCloudDisabled;
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von deiner Organisation festgelegt: die Cloud-Synchronisierung ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show(T("Von deiner Organisation festgelegt: die Cloud-Synchronisierung ist ausgeschaltet (Richtlinie DisableCloud).",
+                "Set by your organization: the cloud sync is turned off (policy DisableCloud)."), InfoSeverity.Warning);
         }
         else if (status.State == CloudState.SignedOut)
         {
@@ -249,7 +260,7 @@ public partial class SettingsPage : UserControl
             if (await SyncService.ConnectInBrowserAsync(ServerUrlBox.Text ?? "", DeviceNameBox.Text ?? "", start => Ui.Post(() => ShowBrowserCode(start)),
                     Ui.OpenExternal, _browserSignIn.Token))
             {
-                CloudMessage.Show("Verbunden. Deine Projekte werden jetzt mit der Cloud abgeglichen.", InfoSeverity.Success);
+                CloudMessage.Show(T("Verbunden. Deine Projekte werden jetzt mit der Cloud abgeglichen.", "Connected. Your projects are now synced with the cloud."), InfoSeverity.Success);
             }
         }
         catch (BusinessException exception)
@@ -325,7 +336,7 @@ public partial class SettingsPage : UserControl
             FormErrors.ShowError(this, null, "");
             await SyncService.ConnectAsync(ServerUrlBox.Text ?? "", UserNameBox.Text ?? "", PasswordBox.Text ?? "", DeviceNameBox.Text ?? "");
             PasswordBox.Text = "";
-            CloudMessage.Show("Verbunden. Deine Projekte werden jetzt mit der Cloud abgeglichen.", InfoSeverity.Success);
+            CloudMessage.Show(T("Verbunden. Deine Projekte werden jetzt mit der Cloud abgeglichen.", "Connected. Your projects are now synced with the cloud."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -347,15 +358,16 @@ public partial class SettingsPage : UserControl
 
     private async void OnDisconnectClick(object? sender, RoutedEventArgs e)
     {
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Von der Cloud abmelden?",
-                "Dieser Computer wird aus deinem Cloud-Konto entfernt und gleicht nicht mehr ab. Deine Projekte auf diesem Computer bleiben erhalten.",
-                "Abmelden", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Von der Cloud abmelden?", "Sign out of the cloud?"),
+                T("Dieser Computer wird aus deinem Cloud-Konto entfernt und gleicht nicht mehr ab. Deine Projekte auf diesem Computer bleiben erhalten.",
+                    "This computer is removed from your cloud account and no longer syncs. Your projects on this computer stay."),
+                T("Abmelden", "Sign out"), isDestructive: true))
         {
             return;
         }
 
         await SyncService.DisconnectAsync();
-        CloudMessage.Show("Abgemeldet.", InfoSeverity.Info);
+        CloudMessage.Show(T("Abgemeldet.", "Signed out."), InfoSeverity.Info);
         LoadCloud();
     }
 
@@ -399,7 +411,7 @@ public partial class SettingsPage : UserControl
         }
         catch (Exception exception) when (exception is BusinessException or HttpRequestException or IOException)
         {
-            UpdateMessage.Show($"Das Update ist fehlgeschlagen: {exception.Message}", InfoSeverity.Error);
+            UpdateMessage.Show(F("Das Update ist fehlgeschlagen: {0}", "The update failed: {0}", exception.Message), InfoSeverity.Error);
             InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = true;
             UpdateProgress.IsVisible = false;
         }
@@ -416,7 +428,7 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = "Ordner für die Sicherungen wählen", AllowMultiple = false });
+        var folders = await storage.OpenFolderPickerAsync(new FolderPickerOpenOptions { Title = T("Ordner für die Sicherungen wählen", "Choose a folder for the backups"), AllowMultiple = false });
         if (folders.Count > 0 && folders[0].TryGetLocalPath() is { } path)
         {
             Apply(() => SettingsService.Update(settings => settings with { BackupFolder = path }));
@@ -432,7 +444,7 @@ public partial class SettingsPage : UserControl
         {
             (Ui.WindowOf(this) as MainWindow)?.SaveAll();
             var count = await Task.Run(BackupService.BackupNow);
-            BackupMessage.Show(count == 1 ? "1 Projekt gesichert." : $"{count} Projekte gesichert.", InfoSeverity.Success);
+            BackupMessage.Show(count == 1 ? T("1 Projekt gesichert.", "1 project backed up.") : F("{0} Projekte gesichert.", "{0} projects backed up.", count), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {

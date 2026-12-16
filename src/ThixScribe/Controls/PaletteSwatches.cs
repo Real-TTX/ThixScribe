@@ -91,7 +91,7 @@ public sealed class PaletteSwatches : WrapPanel
             swatch.Check.Foreground = DataColors.LabelOnFill(dark);
             swatch.Check.IsVisible = chosen;
             swatch.Ring.IsVisible = chosen;
-            AutomationProperties.SetItemStatus(swatch.Button, chosen ? "gewählt" : "");
+            AutomationProperties.SetItemStatus(swatch.Button, chosen ? T("gewählt", "selected") : "");
         }
     }
 

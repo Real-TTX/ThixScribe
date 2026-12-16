@@ -25,12 +25,12 @@ public static class ExportService
 
     public static string NameOf(ExportFormat format) => format switch
     {
-        ExportFormat.Docx => "Word-Dokument (.docx)",
+        ExportFormat.Docx => T("Word-Dokument (.docx)", "Word document (.docx)"),
         ExportFormat.Pdf => "PDF",
         ExportFormat.Epub => "E-Book (EPUB)",
         ExportFormat.Markdown => "Markdown (.md)",
-        ExportFormat.Html => "Webseite (.html)",
-        _ => "Reiner Text (.txt)",
+        ExportFormat.Html => T("Webseite (.html)", "Web page (.html)"),
+        _ => T("Reiner Text (.txt)", "Plain text (.txt)"),
     };
 
     /// <summary>"Der Leuchtturm von Kerrin.docx" (characters a file name cannot have are left out).</summary>
@@ -48,7 +48,7 @@ public static class ExportService
         var document = ManuscriptDocument.From(project, ManuscriptService.Outline(projectId), options);
         if (document.Chapters.Count == 0)
         {
-            throw new BusinessException("Es gibt nichts zu exportieren: Wähle mindestens ein Kapitel.", nameof(ExportOptions.ChapterIds));
+            throw new BusinessException(T("Es gibt nichts zu exportieren: Wähle mindestens ein Kapitel.", "There is nothing to export: choose at least one chapter."), nameof(ExportOptions.ChapterIds));
         }
 
         return document;
@@ -58,14 +58,14 @@ public static class ExportService
     {
         if (string.IsNullOrWhiteSpace(path))
         {
-            throw new BusinessException("Bitte wähle, wohin die Datei soll.", "Path");
+            throw new BusinessException(T("Bitte wähle, wohin die Datei soll.", "Please choose where the file should go."), "Path");
         }
 
         var document = Prepare(projectId, options);
-        var folder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? throw new BusinessException("Dieser Ort geht nicht.", "Path");
+        var folder = Path.GetDirectoryName(Path.GetFullPath(path)) ?? throw new BusinessException(T("Dieser Ort geht nicht.", "This location does not work."), "Path");
         if (!Directory.Exists(folder))
         {
-            throw new BusinessException("Diesen Ordner gibt es nicht.", "Path");
+            throw new BusinessException(T("Diesen Ordner gibt es nicht.", "This folder does not exist."), "Path");
         }
 
         var temporary = Path.Combine(folder, $".{Path.GetFileName(path)}.{Guid.NewGuid():N}.tmp");
@@ -81,7 +81,7 @@ public static class ExportService
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
             TryDelete(temporary);
-            throw new BusinessException($"Die Datei konnte nicht geschrieben werden: {exception.Message}", "Path");
+            throw new BusinessException(F("Die Datei konnte nicht geschrieben werden: {0}", "The file could not be written: {0}", exception.Message), "Path");
         }
 
         Log.Info($"Exported project {projectId} as {options.Format} ({document.Words} words)");

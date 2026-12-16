@@ -31,11 +31,11 @@ public sealed class TimelinePage : UserControl, IProjectPage
 
     private readonly TimelineView _view = new();
     private readonly TabControl _tabs = new();
-    private readonly TextBox _search = new() { Width = 240, Watermark = "Ereignisse suchen" };
+    private readonly TextBox _search = new() { Width = 240, Watermark = T("Ereignisse suchen", "Search events") };
     private readonly ComboBox _trackFilter = new() { MinWidth = 200 };
-    private readonly ComboBox _sort = new() { MinWidth = 220, ItemsSource = new[] { "Nach Zeit der Geschichte", "Nach Titel", "Nach Handlungsstrang" }, SelectedIndex = 0 };
+    private readonly ComboBox _sort = new() { MinWidth = 220, ItemsSource = new[] { T("Nach Zeit der Geschichte", "By time in the story"), T("Nach Titel", "By title"), T("Nach Handlungsstrang", "By plot line") }, SelectedIndex = 0 };
     private readonly ListBox _list = new();
-    private readonly TextBlock _listEmpty = new() { Text = "Kein Ereignis passt zur Suche.", Margin = new Thickness(0, 8, 0, 0) };
+    private readonly TextBlock _listEmpty = new() { Text = T("Kein Ereignis passt zur Suche.", "No event matches the search."), Margin = new Thickness(0, 8, 0, 0) };
     private readonly TextBlock _count = new();
     private readonly InfoBar _message = new();
     private readonly Button _newButton = new();
@@ -75,8 +75,9 @@ public sealed class TimelinePage : UserControl, IProjectPage
         _actions = BuildActions();
         _intro = new TextBlock
         {
-            Text = "Was passiert wann in deiner Geschichte? Jedes Ereignis liegt auf seinem Handlungsstrang – so siehst du Rückblenden, " +
-                   "parallele Stränge und Lücken auf einen Blick.",
+            Text = T("Was passiert wann in deiner Geschichte? Jedes Ereignis liegt auf seinem Handlungsstrang – so siehst du Rückblenden, " +
+                     "parallele Stränge und Lücken auf einen Blick.",
+                     "What happens when in your story? Every event lies on its plot line – so you see flashbacks, parallel lines and gaps at a glance."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
             MaxWidth = 860,
@@ -243,8 +244,8 @@ public sealed class TimelinePage : UserControl, IProjectPage
     {
         _tabs.ItemsSource = new[]
         {
-            new TabItem { Header = new IconLabel { Icon = "clock", Text = "Zeitstrahl" }, Content = BuildTimelineTab() },
-            new TabItem { Header = new IconLabel { Icon = "list", Text = "Liste" }, Content = BuildListTab() },
+            new TabItem { Header = new IconLabel { Icon = "clock", Text = T("Zeitstrahl", "Timeline") }, Content = BuildTimelineTab() },
+            new TabItem { Header = new IconLabel { Icon = "list", Text = T("Liste", "List") }, Content = BuildListTab() },
         };
         _tabs.PropertyChanged += (_, e) =>
         {
@@ -262,7 +263,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
         };
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Zeitstrahl", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        page.Children.Add(new TextBlock { Text = T("Zeitstrahl", "Timeline"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
         Grid.SetRow(_intro, 1);
         page.Children.Add(_intro);
         Grid.SetRow(_message, 2);
@@ -277,16 +278,16 @@ public sealed class TimelinePage : UserControl, IProjectPage
 
     private Control BuildTimelineTab()
     {
-        var fit = new Button { Content = "Einpassen" };
-        ToolTip.SetTip(fit, "Alle Ereignisse in die Breite einpassen");
+        var fit = new Button { Content = T("Einpassen", "Fit") };
+        ToolTip.SetTip(fit, T("Alle Ereignisse in die Breite einpassen", "Fit all events into the width"));
         fit.Click += (_, _) => _view.FitAll();
-        var zoomIn = IconButton("zoom-in", "Vergrößern", $"Vergrößern ({Ui.CommandKey.Name}+Mausrad)");
+        var zoomIn = IconButton("zoom-in", T("Vergrößern", "Zoom in"), F("Vergrößern ({0}+Mausrad)", "Zoom in ({0}+mouse wheel)", Ui.CommandKey.Name));
         zoomIn.Click += (_, _) => _view.ZoomIn();
-        var zoomOut = IconButton("zoom-out", "Verkleinern", $"Verkleinern ({Ui.CommandKey.Name}+Mausrad)");
+        var zoomOut = IconButton("zoom-out", T("Verkleinern", "Zoom out"), F("Verkleinern ({0}+Mausrad)", "Zoom out ({0}+mouse wheel)", Ui.CommandKey.Name));
         zoomOut.Click += (_, _) => _view.ZoomOut();
         var hint = new TextBlock
         {
-            Text = $"Mausrad: durch die Zeit · {Ui.CommandKey.Name}+Mausrad: zoomen · Ziehen: verschieben · Doppelklick: öffnen oder neu",
+            Text = F("Mausrad: durch die Zeit · {0}+Mausrad: zoomen · Ziehen: verschieben · Doppelklick: öffnen oder neu", "Mouse wheel: through time · {0}+mouse wheel: zoom · drag: move · double-click: open or new", Ui.CommandKey.Name),
             VerticalAlignment = VerticalAlignment.Center,
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 6),
@@ -315,9 +316,9 @@ public sealed class TimelinePage : UserControl, IProjectPage
     private Control BuildListTab()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Ereignisse suchen");
-        AutomationProperties.SetName(_trackFilter, "Handlungsstrang");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_search, T("Ereignisse suchen", "Search events"));
+        AutomationProperties.SetName(_trackFilter, T("Handlungsstrang", "Plot line"));
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => RefreshList();
         _trackFilter.SelectionChanged += (_, _) =>
         {
@@ -338,7 +339,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
         _list.Theme = Ui.Theme("MatList");
         _list.ItemContainerTheme = Ui.Theme("MatCardRow");
         _list.ItemTemplate = new FuncDataTemplate<EventRow>((row, _) => row is null ? new Panel() : Row(row), supportsRecycling: false);
-        AutomationProperties.SetName(_list, "Ereignisse");
+        AutomationProperties.SetName(_list, T("Ereignisse", "Events"));
         _list.SelectionChanged += (_, _) =>
         {
             if (!_isSyncing && _list.SelectedItem is EventRow row)
@@ -371,14 +372,14 @@ public sealed class TimelinePage : UserControl, IProjectPage
 
     private Control BuildActions()
     {
-        _newButton.Content = new IconLabel { Icon = "plus", Text = "Neues Ereignis" };
+        _newButton.Content = new IconLabel { Icon = "plus", Text = T("Neues Ereignis", "New event") };
         _newButton.Themed("MatButton.Primary");
         _newButton.Click += (_, _) => ShowNew();
-        _editButton.Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" };
+        _editButton.Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") };
         _editButton.Click += (_, _) => EditSelected();
-        _sceneButton.Content = new IconLabel { Icon = "file-text", Text = "Szene öffnen" };
+        _sceneButton.Content = new IconLabel { Icon = "file-text", Text = T("Szene öffnen", "Open scene") };
         _sceneButton.Click += (_, _) => OpenScene();
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -403,7 +404,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
 
     private Control BuildNoProject()
     {
-        var open = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
+        var open = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
         open.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         return new StackPanel
         {
@@ -414,7 +415,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
             {
                 new TextBlock
                 {
-                    Text = "Öffne zuerst ein Projekt – dann zeigt der Zeitstrahl, was wann in deiner Geschichte passiert.",
+                    Text = T("Öffne zuerst ein Projekt – dann zeigt der Zeitstrahl, was wann in deiner Geschichte passiert.", "Open a project first – then the timeline shows what happens when in your story."),
                     TextWrapping = TextWrapping.Wrap,
                     MaxWidth = 620,
                 }.Themed("MatText.Muted"),
@@ -435,7 +436,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
                 .Use(MatIcon.ForegroundProperty, "Mat.AccentText"),
         };
         icon.Use(Border.BackgroundProperty, "Mat.AccentSoft");
-        var create = new Button { Content = new IconLabel { Icon = "plus", Text = "Neues Ereignis" }, HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatButton.Primary");
+        var create = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neues Ereignis", "New event") }, HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatButton.Primary");
         create.Click += (_, _) => ShowNew();
         return new Border
         {
@@ -449,11 +450,13 @@ public sealed class TimelinePage : UserControl, IProjectPage
                 Children =
                 {
                     icon,
-                    new TextBlock { Text = "Noch keine Ereignisse", HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
+                    new TextBlock { Text = T("Noch keine Ereignisse", "No events yet"), HorizontalAlignment = HorizontalAlignment.Center }.Themed("MatText.SectionTitle"),
                     new TextBlock
                     {
-                        Text = "Lege an, was in deiner Geschichte passiert – mit Datum, Uhrzeit und Handlungsstrang. Der Zeitstrahl ordnet alles " +
-                               "nach der Zeit der Geschichte, egal in welcher Reihenfolge du erzählst.",
+                        Text = T("Lege an, was in deiner Geschichte passiert – mit Datum, Uhrzeit und Handlungsstrang. Der Zeitstrahl ordnet alles " +
+                                 "nach der Zeit der Geschichte, egal in welcher Reihenfolge du erzählst.",
+                                 "Add what happens in your story – with date, time and plot line. The timeline puts everything in the order of the story's time, " +
+                                 "no matter in which order you tell it."),
                         TextWrapping = TextWrapping.Wrap,
                         TextAlignment = TextAlignment.Center,
                     }.Themed("MatText.Muted"),
@@ -477,7 +480,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
     {
         var chosen = _trackFilter.SelectedIndex > 0 ? _trackFilter.SelectedItem as string : null;
         _isSyncing = true;
-        var items = new List<string> { "Alle Handlungsstränge" };
+        var items = new List<string> { T("Alle Handlungsstränge", "All plot lines") };
         items.AddRange(_tracks);
         _trackFilter.ItemsSource = items;
         var index = chosen is null ? 0 : items.FindIndex(1, item => string.Equals(item, chosen, StringComparison.CurrentCultureIgnoreCase));
@@ -550,7 +553,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
         var details = row.Participants.Length > 0 ? row.Participants : item.Description;
         text.Children.Add(new TextBlock
         {
-            Text = details.Length > 0 ? details.ReplaceLineEndings(" ") : "Noch niemand beteiligt",
+            Text = details.Length > 0 ? details.ReplaceLineEndings(" ") : T("Noch niemand beteiligt", "No one involved yet"),
             TextTrimming = TextTrimming.CharacterEllipsis,
             TextWrapping = TextWrapping.NoWrap,
         }.Themed("MatText.Muted"));
@@ -566,7 +569,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
 
     private static string TimeText(TimelineEvent item)
     {
-        var time = item.HasTime ? $"{StoryDates.Time(item.Start)} Uhr" : "ganztägig";
+        var time = item.HasTime ? F("{0} Uhr", "{0}", StoryDates.Time(item.Start)) : T("ganztägig", "all day");
         return item.DurationMinutes > 0 ? $"{time} · {StoryDates.Duration(item.DurationMinutes)}" : time;
     }
 
@@ -586,14 +589,14 @@ public sealed class TimelinePage : UserControl, IProjectPage
         if (_tabs.SelectedIndex == ListTab)
         {
             var shown = (_list.ItemsSource as IReadOnlyCollection<EventRow>)?.Count ?? 0;
-            _count.Text = shown == total ? Events(total) : $"{shown} von {total} Ereignissen";
+            _count.Text = shown == total ? Events(total) : F("{0} von {1} Ereignissen", "{0} of {1} events", shown, total);
             return;
         }
 
-        _count.Text = $"{Events(total)} · {tracks} {(tracks == 1 ? "Handlungsstrang" : "Handlungsstränge")}";
+        _count.Text = $"{Events(total)} · " + (tracks == 1 ? T("1 Handlungsstrang", "1 plot line") : F("{0} Handlungsstränge", "{0} plot lines", tracks));
     }
 
-    private static string Events(int count) => count == 1 ? "1 Ereignis" : $"{count} Ereignisse";
+    private static string Events(int count) => count == 1 ? T("1 Ereignis", "1 event") : F("{0} Ereignisse", "{0} events", count);
 
     // ---- Actions -----------------------------------------------------------------------------------------------------
 
@@ -638,7 +641,7 @@ public sealed class TimelinePage : UserControl, IProjectPage
         try
         {
             TimelineService.Delete(item.Id);
-            _message.Show($"„{item.Title}“ wurde gelöscht.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ wurde gelöscht.", "“{0}” was deleted.", item.Title), InfoSeverity.Success);
             Refresh();
             var next = _events.ElementAtOrDefault(Math.Min(index, _events.Count - 1));
             Select(next?.Id);
@@ -650,9 +653,10 @@ public sealed class TimelinePage : UserControl, IProjectPage
     }
 
     internal static Task<bool> ConfirmDeleteAsync(Control owner, TimelineEvent item) =>
-        ConfirmDialog.AskAsync(Ui.WindowOf(owner), "Ereignis löschen?",
-            $"„{item.Title}“ wird vom Zeitstrahl gelöscht – mit der Cloud auf all deinen Computern. Die Szenen und Figuren bleiben, wie sie sind.",
-            "Löschen", isDestructive: true);
+        ConfirmDialog.AskAsync(Ui.WindowOf(owner), T("Ereignis löschen?", "Delete event?"),
+            F("„{0}“ wird vom Zeitstrahl gelöscht – mit der Cloud auf all deinen Computern. Die Szenen und Figuren bleiben, wie sie sind.",
+                "“{0}” is deleted from the timeline – with the cloud on all your computers. The scenes and characters stay as they are.", item.Title),
+            T("Löschen", "Delete"), isDestructive: true);
 
     /// <summary>An event in the list with the name of its plot line and who takes part.</summary>
     public sealed record EventRow(TimelineEvent Event, string Track, string Participants);
@@ -675,15 +679,15 @@ public sealed class TimelineEventForm : UserControl
     private readonly CalendarDatePicker _date = new()
     {
         MinWidth = 180,
-        Watermark = "TT.MM.JJJJ",
+        Watermark = IsGerman ? "TT.MM.JJJJ" : Culture.DateTimeFormat.ShortDatePattern.ToUpperInvariant(),
         SelectedDateFormat = CalendarDatePickerFormat.Custom,
-        CustomDateFormatString = "dd.MM.yyyy",
+        CustomDateFormatString = IsGerman ? "dd.MM.yyyy" : Culture.DateTimeFormat.ShortDatePattern,
         IsTodayHighlighted = false,
     };
-    private readonly ToggleSwitch _withTime = new() { OnContent = "mit Uhrzeit", OffContent = "mit Uhrzeit", VerticalAlignment = VerticalAlignment.Center };
-    private readonly TimePicker _time = new() { ClockIdentifier = "24HourClock", MinuteIncrement = 5, VerticalAlignment = VerticalAlignment.Center };
+    private readonly ToggleSwitch _withTime = new() { OnContent = T("mit Uhrzeit", "with time"), OffContent = T("mit Uhrzeit", "with time"), VerticalAlignment = VerticalAlignment.Center };
+    private readonly TimePicker _time = new() { ClockIdentifier = IsGerman || !Culture.DateTimeFormat.ShortTimePattern.Contains('h') ? "24HourClock" : "12HourClock", MinuteIncrement = 5, VerticalAlignment = VerticalAlignment.Center };
     private readonly NumericUpDown _duration = new() { Minimum = 0, Maximum = 60 * 24 * 365 * 100, Increment = 1, FormatString = "N0", Width = 150 };
-    private readonly ComboBox _durationUnit = new() { ItemsSource = new[] { "Minuten", "Stunden", "Tage" }, SelectedIndex = 0, MinWidth = 130 };
+    private readonly ComboBox _durationUnit = new() { ItemsSource = new[] { T("Minuten", "Minutes"), T("Stunden", "Hours"), T("Tage", "Days") }, SelectedIndex = 0, MinWidth = 130 };
     private readonly AutoCompleteBox _track = new() { FilterMode = AutoCompleteFilterMode.ContainsOrdinal, MinimumPrefixLength = 0, Watermark = TimelineService.MainTrack };
     private readonly PaletteSwatches _color = new();
     private readonly TextBox _description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 140 };
@@ -702,9 +706,9 @@ public sealed class TimelineEventForm : UserControl
     {
         this.Use(BackgroundProperty, "Mat.Surface");
         _heading.Themed("MatText.PageTitle");
-        AutomationProperties.SetName(_withTime, "mit Uhrzeit");
-        AutomationProperties.SetName(_time, "Uhrzeit");
-        AutomationProperties.SetName(_durationUnit, "Einheit der Dauer");
+        AutomationProperties.SetName(_withTime, T("mit Uhrzeit", "with time"));
+        AutomationProperties.SetName(_time, T("Uhrzeit", "Time"));
+        AutomationProperties.SetName(_durationUnit, T("Einheit der Dauer", "Unit of the duration"));
         _withTime.IsCheckedChanged += (_, _) =>
         {
             _time.IsVisible = _withTime.IsChecked == true;
@@ -723,31 +727,31 @@ public sealed class TimelineEventForm : UserControl
 
         var duration = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _duration, _durationUnit } };
         var general = Column(
-            Field("Titel", _title, nameof(TimelineEventInput.Title)),
-            Field("Datum", when, nameof(TimelineEventInput.Start), "Die Zeit in der Geschichte – jedes Jahr ist möglich, auch weit in der Vergangenheit. Tippe es ein, z. B. 14.03.1912."),
-            Field("Dauer", duration, nameof(TimelineEventInput.DurationMinutes), "0 = ein Moment. Was länger dauert, wird auf dem Zeitstrahl so breit, wie es dauert."),
-            Field("Handlungsstrang", _track, nameof(TimelineEventInput.Track), "Jeder Handlungsstrang hat seine eigene Spur. Leer = Haupthandlung."),
-            Field("Farbe", _color, nameof(TimelineEventInput.ColorIndex)),
-            Field("Beschreibung", _description, nameof(TimelineEventInput.Description)));
+            Field(T("Titel", "Title"), _title, nameof(TimelineEventInput.Title)),
+            Field(T("Datum", "Date"), when, nameof(TimelineEventInput.Start), F("Die Zeit in der Geschichte – jedes Jahr ist möglich, auch weit in der Vergangenheit. Tippe es ein, z. B. 14.03.1912.", "The time in the story – any year is possible, even far in the past. Type it, e.g. {0}.", StoryDates.Date(new DateTime(1912, 3, 14)))),
+            Field(T("Dauer", "Duration"), duration, nameof(TimelineEventInput.DurationMinutes), T("0 = ein Moment. Was länger dauert, wird auf dem Zeitstrahl so breit, wie es dauert.", "0 = a moment. What lasts longer is as wide on the timeline as it lasts.")),
+            Field(T("Handlungsstrang", "Plot line"), _track, nameof(TimelineEventInput.Track), F("Jeder Handlungsstrang hat seine eigene Spur. Leer = Haupthandlung.", "Every plot line has its own lane. Empty = {0}.", TimelineService.MainTrack)),
+            Field(T("Farbe", "Color"), _color, nameof(TimelineEventInput.ColorIndex)),
+            Field(T("Beschreibung", "Description"), _description, nameof(TimelineEventInput.Description)));
         var elements = Column(
-            new TextBlock { Text = "Wer oder was gehört zu diesem Ereignis?", Margin = new Thickness(0, 0, 0, 12) }.Themed("MatText.Muted"),
+            new TextBlock { Text = T("Wer oder was gehört zu diesem Ereignis?", "Who or what belongs to this event?"), Margin = new Thickness(0, 0, 0, 12) }.Themed("MatText.Muted"),
             Field("", _elements, nameof(TimelineEventInput.ElementIds)));
         var scenes = Column(
-            new TextBlock { Text = "Welche Szenen erzählen dieses Ereignis? „Szene öffnen“ springt dann direkt ins Manuskript.", Margin = new Thickness(0, 0, 0, 12) }.Themed("MatText.Muted"),
+            new TextBlock { Text = T("Welche Szenen erzählen dieses Ereignis? „Szene öffnen“ springt dann direkt ins Manuskript.", "Which scenes tell this event? “Open scene” then jumps straight into the manuscript."), Margin = new Thickness(0, 0, 0, 12) }.Themed("MatText.Muted"),
             Field("", _scenes, nameof(TimelineEventInput.SceneIds)));
         elements.MaxWidth = scenes.MaxWidth = 960;
         _tabs.ItemsSource = new[]
         {
-            new TabItem { Header = "Allgemein", Content = new ScrollViewer { Content = general } },
-            new TabItem { Header = "Beteiligte", Content = new ScrollViewer { Content = elements } },
-            new TabItem { Header = "Szenen", Content = new ScrollViewer { Content = scenes } },
+            new TabItem { Header = T("Allgemein", "General"), Content = new ScrollViewer { Content = general } },
+            new TabItem { Header = T("Beteiligte", "Involved"), Content = new ScrollViewer { Content = elements } },
+            new TabItem { Header = T("Szenen", "Scenes"), Content = new ScrollViewer { Content = scenes } },
         };
 
         _saveButton.Themed("MatButton.Primary");
         _saveButton.Click += (_, _) => Save();
-        var back = new Button { Content = new IconLabel { Icon = "back", Text = "Zurück" }, IsCancel = true };
+        var back = new Button { Content = new IconLabel { Icon = "back", Text = T("Zurück", "Back") }, IsCancel = true };
         back.Click += (_, _) => Closed?.Invoke(this, null);
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -825,7 +829,7 @@ public sealed class TimelineEventForm : UserControl
         _event = item;
         _message.Hide();
         FormErrors.ShowError(this, null, "");
-        _heading.Text = item?.Title ?? "Neues Ereignis";
+        _heading.Text = item?.Title ?? T("Neues Ereignis", "New event");
         _title.Text = item?.Title ?? "";
         _date.SelectedDate = (item?.Start ?? day ?? AppClock.Today).Date;
         _date.DisplayDate = _date.SelectedDate.Value;
@@ -843,7 +847,7 @@ public sealed class TimelineEventForm : UserControl
         FillElements(item?.ElementIds ?? []);
         FillScenes(item?.SceneIds ?? []);
         _deleteButton.IsVisible = item is not null;
-        _saveButton.Content = new IconLabel { Icon = item is null ? "plus" : "save", Text = item is null ? "Anlegen" : "Speichern" };
+        _saveButton.Content = new IconLabel { Icon = item is null ? "plus" : "save", Text = item is null ? T("Anlegen", "Create") : T("Speichern", "Save") };
         _tabs.SelectedIndex = 0;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _title.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
     }
@@ -855,7 +859,7 @@ public sealed class TimelineEventForm : UserControl
         _message.Hide();
         if (_date.SelectedDate is not { } date)
         {
-            ShowError(new BusinessException("Bitte gib ein Datum an, z. B. 14.03.1912.", nameof(TimelineEventInput.Start)));
+            ShowError(new BusinessException(F("Bitte gib ein Datum an, z. B. 14.03.1912.", "Please enter a date, e.g. {0}.", StoryDates.Date(new DateTime(1912, 3, 14))), nameof(TimelineEventInput.Start)));
             return;
         }
 
@@ -913,7 +917,7 @@ public sealed class TimelineEventForm : UserControl
         {
             _elements.Children.Add(new TextBlock
             {
-                Text = "Dieses Projekt hat noch keine Figuren, Orte oder Gegenstände. Lege sie unter „Figuren & Welt“ an.",
+                Text = T("Dieses Projekt hat noch keine Figuren, Orte oder Gegenstände. Lege sie unter „Figuren & Welt“ an.", "This project has no characters, places or items yet. Add them under “Characters & world”."),
                 TextWrapping = TextWrapping.Wrap,
             }.Themed("MatText.Faint"));
             return;
@@ -952,7 +956,7 @@ public sealed class TimelineEventForm : UserControl
         var outline = ManuscriptService.Outline(_projectId).Where(chapter => chapter.Scenes.Count > 0).ToList();
         if (outline.Count == 0)
         {
-            _scenes.Children.Add(new TextBlock { Text = "Das Manuskript hat noch keine Szenen.", TextWrapping = TextWrapping.Wrap }.Themed("MatText.Faint"));
+            _scenes.Children.Add(new TextBlock { Text = T("Das Manuskript hat noch keine Szenen.", "The manuscript has no scenes yet."), TextWrapping = TextWrapping.Wrap }.Themed("MatText.Faint"));
             return;
         }
 
@@ -964,7 +968,7 @@ public sealed class TimelineEventForm : UserControl
             foreach (var scene in chapter.Scenes)
             {
                 var content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 10 };
-                content.Children.Add(new TextBlock { Text = scene.Title.Length > 0 ? scene.Title : "Ohne Titel" });
+                content.Children.Add(new TextBlock { Text = scene.Title.Length > 0 ? scene.Title : T("Ohne Titel", "Untitled") });
                 if (scene.StoryTime.Length > 0)
                 {
                     content.Children.Add(new TextBlock { Text = scene.StoryTime, VerticalAlignment = VerticalAlignment.Center }.Themed("MatText.Muted"));

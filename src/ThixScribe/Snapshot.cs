@@ -122,7 +122,8 @@ internal static class Snapshot
         {
             SampleProjects.Create();
             // the setting Language is the one the pictures are drawn in (the row shows it chosen, without "Restart now")
-            SettingsService.Remember(settings => settings with { LastProjectId = SampleProjects.ProjectId, SampleOffered = true, Language = MatDesktop.MatLanguage.Setting });
+            SettingsService.Remember(settings => settings with { LastProjectId = SampleProjects.ProjectId, SampleOffered = true });
+            SettingsService.Update(settings => settings with { Language = MatDesktop.MatLanguage.Setting });
             foreach (var theme in Themes)
             {
                 Application.Current.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;
@@ -171,10 +172,10 @@ internal static class Snapshot
                 return;
             }
 
-            run.Progress.Report(new MatSetupReport($"Installiere ThixScribe nach {ProgramFolder}", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Programmdatei kopiert", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Startmenü-Eintrag angelegt", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Autostart bei der Windows-Anmeldung eingerichtet", MatSetupStepState.Running, 65));
+            run.Progress.Report(new MatSetupReport(F("Installiere ThixScribe nach {0}", "Installing ThixScribe to {0}", ProgramFolder), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Programmdatei kopiert", "Program file copied"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Startmenü-Eintrag angelegt", "Start menu entry created"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Autostart bei der Windows-Anmeldung eingerichtet", "Autostart at Windows sign-in set up"), MatSetupStepState.Running, 65));
             await hold.Task;
         });
         window.Show();
@@ -294,7 +295,7 @@ internal static class Snapshot
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
     {
-        var toast = MatNotification.Show("Tagesziel", "„Der Leuchtturm von Kerrin“: heute 140 von 600 Wörtern. Noch 460 – los geht's!");
+        var toast = MatNotification.Show(T("Tagesziel", "Daily goal"), T("„Der Leuchtturm von Kerrin“: heute 140 von 600 Wörtern. Noch 460 – los geht's!", "“Der Leuchtturm von Kerrin”: 140 of 600 words today. 460 to go – let’s get going!"));
         Settle(toast);
         Save(toast, folder, $"toast-{theme}.png", report);
         toast.Close();

@@ -66,7 +66,7 @@ public static class BackupService
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Die Projektdatei konnte nicht geschrieben werden: {exception.Message}", "Path");
+            throw new BusinessException(F("Die Projektdatei konnte nicht geschrieben werden: {0}", "The project file could not be written: {0}", exception.Message), "Path");
         }
     }
 
@@ -81,21 +81,21 @@ public static class BackupService
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
         {
-            throw new BusinessException($"Die Datei konnte nicht gelesen werden: {exception.Message}", "Path");
+            throw new BusinessException(F("Die Datei konnte nicht gelesen werden: {0}", "The file could not be read: {0}", exception.Message), "Path");
         }
         catch (JsonException)
         {
-            throw new BusinessException("Das ist keine Projektdatei von ThixScribe.", "Path");
+            throw new BusinessException(T("Das ist keine Projektdatei von ThixScribe.", "This is not a project file of ThixScribe."), "Path");
         }
 
         if (file is not { Format: FormatName, Project: not null })
         {
-            throw new BusinessException("Das ist keine Projektdatei von ThixScribe.", "Path");
+            throw new BusinessException(T("Das ist keine Projektdatei von ThixScribe.", "This is not a project file of ThixScribe."), "Path");
         }
 
         if (file.Version > FormatVersion)
         {
-            throw new BusinessException("Diese Projektdatei stammt aus einer neueren Version von ThixScribe. Bitte aktualisiere ThixScribe.", "Path");
+            throw new BusinessException(T("Diese Projektdatei stammt aus einer neueren Version von ThixScribe. Bitte aktualisiere ThixScribe.", "This project file comes from a newer version of ThixScribe. Please update ThixScribe."), "Path");
         }
 
         return Import(file);
@@ -176,7 +176,7 @@ public static class BackupService
         var now = AppClock.Stamp();
         var projectId = Map(file.Project!.Id);
         var titles = ProjectService.List().Select(project => project.Title).ToHashSet(StringComparer.CurrentCultureIgnoreCase);
-        var title = titles.Contains(file.Project.Title) ? $"{file.Project.Title} (importiert)" : file.Project.Title;
+        var title = titles.Contains(file.Project.Title) ? F("{0} (importiert)", "{0} (imported)", file.Project.Title) : file.Project.Title;
         var project = file.Project with { Id = projectId, ProjectId = projectId, Title = title.Length > ProjectService.MaxTitleLength ? title[..ProjectService.MaxTitleLength] : title, UpdateDate = now };
 
         ScribeStore.InTransaction(() =>

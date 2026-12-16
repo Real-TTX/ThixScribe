@@ -21,9 +21,14 @@ namespace ThixScribe.Pages;
 /// </summary>
 public sealed class ProjectsPage : UserControl
 {
-    private readonly TextBox _search = new() { Width = 240, Watermark = "Projekte suchen" };
-    private readonly ComboBox _statusFilter = new() { MinWidth = 170, ItemsSource = new[] { "Alle Projekte", "In Arbeit", "Fertig", "Archiviert" }, SelectedIndex = 0 };
-    private readonly ComboBox _sort = new() { MinWidth = 200, ItemsSource = new[] { "Zuletzt bearbeitet", "Nach Titel", "Nach Fortschritt" }, SelectedIndex = 0 };
+    private readonly TextBox _search = new() { Width = 240, Watermark = T("Projekte suchen", "Search projects") };
+    private readonly ComboBox _statusFilter = new()
+    {
+        MinWidth = 170,
+        ItemsSource = new[] { T("Alle Projekte", "All projects"), T("In Arbeit", "In progress"), T("Fertig", "Finished"), T("Archiviert", "Archived") },
+        SelectedIndex = 0,
+    };
+    private readonly ComboBox _sort = new() { MinWidth = 200, ItemsSource = new[] { T("Zuletzt bearbeitet", "Last edited"), T("Nach Titel", "By title"), T("Nach Fortschritt", "By progress") }, SelectedIndex = 0 };
     private readonly ListBox _list = new();
     private readonly TextBlock _count = new();
     private readonly InfoBar _message = new();
@@ -124,16 +129,18 @@ public sealed class ProjectsPage : UserControl
         var list = shown.ToList();
         _list.ItemsSource = list;
         _list.SelectedItem = list.FirstOrDefault(row => row.Project.Id == selected) ?? list.FirstOrDefault();
-        _count.Text = list.Count == rows.Count ? $"{rows.Count} {(rows.Count == 1 ? "Projekt" : "Projekte")}" : $"{list.Count} von {rows.Count} Projekten";
+        _count.Text = list.Count == rows.Count
+            ? rows.Count == 1 ? T("1 Projekt", "1 project") : F("{0} Projekte", "{0} projects", rows.Count)
+            : F("{0} von {1} Projekten", "{0} of {1} projects", list.Count, rows.Count);
         UpdateActions();
     }
 
     private Control BuildList()
     {
         _search.Theme = Ui.Theme("MatSearchBox");
-        AutomationProperties.SetName(_search, "Projekte suchen");
+        AutomationProperties.SetName(_search, T("Projekte suchen", "Search projects"));
         AutomationProperties.SetName(_statusFilter, "Status");
-        AutomationProperties.SetName(_sort, "Sortierung");
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort order"));
         _search.TextChanged += (_, _) => Refresh(_currentProject);
         _statusFilter.SelectionChanged += (_, _) => Refresh(_currentProject);
         _sort.SelectionChanged += (_, _) => Refresh(_currentProject);
@@ -148,7 +155,7 @@ public sealed class ProjectsPage : UserControl
         _list.Theme = Ui.Theme("MatList");
         _list.ItemContainerTheme = Ui.Theme("MatCardRow");
         _list.ItemTemplate = new FuncDataTemplate<ProjectRow>((row, _) => row is null ? new Panel() : Row(row), supportsRecycling: false);
-        AutomationProperties.SetName(_list, "Projekte");
+        AutomationProperties.SetName(_list, T("Projekte", "Projects"));
         _list.SelectionChanged += (_, _) => UpdateActions();
         _list.DoubleTapped += (_, _) => OpenSelected();
         // ListBox handles Enter itself: listen to handled events too
@@ -161,11 +168,11 @@ public sealed class ProjectsPage : UserControl
             }
         }, Avalonia.Interactivity.RoutingStrategies.Bubble, handledEventsToo: true);
 
-        var newButton = new Button { Content = new IconLabel { Icon = "plus", Text = "Neues Projekt" } }.Themed("MatButton.Primary");
+        var newButton = new Button { Content = new IconLabel { Icon = "plus", Text = T("Neues Projekt", "New project") } }.Themed("MatButton.Primary");
         newButton.Click += (_, _) => ShowNew();
-        _openButton.Content = new IconLabel { Icon = "file-text", Text = "Öffnen" };
+        _openButton.Content = new IconLabel { Icon = "file-text", Text = T("Öffnen", "Open") };
         _openButton.Click += (_, _) => OpenSelected();
-        _editButton.Content = new IconLabel { Icon = "edit", Text = "Bearbeiten" };
+        _editButton.Content = new IconLabel { Icon = "edit", Text = T("Bearbeiten", "Edit") };
         _editButton.Click += (_, _) =>
         {
             if (_list.SelectedItem is ProjectRow row)
@@ -173,11 +180,11 @@ public sealed class ProjectsPage : UserControl
                 ShowEdit(row.Project.Id);
             }
         };
-        _saveFileButton.Content = new IconLabel { Icon = "download", Text = "Projektdatei speichern …" };
+        _saveFileButton.Content = new IconLabel { Icon = "download", Text = T("Projektdatei speichern …", "Save project file …") };
         _saveFileButton.Click += async (_, _) => await SaveProjectFileAsync();
-        var importButton = new Button { Content = new IconLabel { Icon = "upload", Text = "Importieren …" } };
+        var importButton = new Button { Content = new IconLabel { Icon = "upload", Text = T("Importieren …", "Import …") } };
         importButton.Click += async (_, _) => await ImportAsync();
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -198,10 +205,11 @@ public sealed class ProjectsPage : UserControl
         bottom.Children.Add(_count);
 
         var page = new Grid { RowDefinitions = new RowDefinitions("Auto,Auto,Auto,Auto,*,Auto"), Margin = new Thickness(28, 22, 28, 20) };
-        page.Children.Add(new TextBlock { Text = "Projekte", Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
+        page.Children.Add(new TextBlock { Text = T("Projekte", "Projects"), Margin = new Thickness(0, 0, 0, 4) }.Themed("MatText.PageTitle"));
         var intro = new TextBlock
         {
-            Text = "Deine Bücher und Geschichten. Öffne eines, um weiterzuschreiben – das Manuskript, die Figuren, der Zeitstrahl und alles andere gehören zum geöffneten Projekt.",
+            Text = T("Deine Bücher und Geschichten. Öffne eines, um weiterzuschreiben – das Manuskript, die Figuren, der Zeitstrahl und alles andere gehören zum geöffneten Projekt.",
+                "Your books and stories. Open one to continue writing – the manuscript, the characters, the timeline and everything else belong to the open project."),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 0, 0, 14),
             MaxWidth = 860,
@@ -238,10 +246,10 @@ public sealed class ProjectsPage : UserControl
         title.Children.Add(new Border { Child = new TextBlock { Text = Texts.StatusOf(project.Status) } }.Themed("MatBadge.Soft"));
         if (row.IsOpen)
         {
-            title.Children.Add(new Border { Child = new TextBlock { Text = "Geöffnet" } }.Themed("MatBadge"));
+            title.Children.Add(new Border { Child = new TextBlock { Text = T("Geöffnet", "Open") } }.Themed("MatBadge"));
         }
 
-        var details = string.Join("  ·  ", new[] { project.Subtitle, project.Genre, project.Author.Length > 0 ? $"von {project.Author}" : "" }.Where(part => part.Length > 0));
+        var details = string.Join("  ·  ", new[] { project.Subtitle, project.Genre, project.Author.Length > 0 ? F("von {0}", "by {0}", project.Author) : "" }.Where(part => part.Length > 0));
         var text = new StackPanel
         {
             Margin = new Thickness(14, 0),
@@ -250,10 +258,14 @@ public sealed class ProjectsPage : UserControl
             Children =
             {
                 title,
-                new TextBlock { Text = details.Length > 0 ? details : "Noch ohne Angaben", TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
+                new TextBlock { Text = details.Length > 0 ? details : T("Noch ohne Angaben", "No details yet"), TextTrimming = TextTrimming.CharacterEllipsis }.Themed("MatText.Muted"),
                 new TextBlock
                 {
-                    Text = $"{row.Summary.Chapters} {(row.Summary.Chapters == 1 ? "Kapitel" : "Kapitel")} · {row.Summary.Scenes} {(row.Summary.Scenes == 1 ? "Szene" : "Szenen")} · {row.Summary.Characters} {(row.Summary.Characters == 1 ? "Figur" : "Figuren")} · zuletzt {Ui.FormatTime(project.UpdateDate)}",
+                    Text = F("{0} · {1} · {2} · zuletzt {3}", "{0} · {1} · {2} · last changed {3}",
+                        row.Summary.Chapters == 1 ? T("1 Kapitel", "1 chapter") : F("{0} Kapitel", "{0} chapters", row.Summary.Chapters),
+                        row.Summary.Scenes == 1 ? T("1 Szene", "1 scene") : F("{0} Szenen", "{0} scenes", row.Summary.Scenes),
+                        row.Summary.Characters == 1 ? T("1 Figur", "1 character") : F("{0} Figuren", "{0} characters", row.Summary.Characters),
+                        Ui.FormatTime(project.UpdateDate)),
                     FontSize = MatTokens.Type.FsXs,
                 }.Themed("MatText.Muted"),
             },
@@ -262,7 +274,9 @@ public sealed class ProjectsPage : UserControl
         var words = new StackPanel { HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center, Spacing = 4, Width = 200 };
         words.Children.Add(new TextBlock
         {
-            Text = project.TargetWords > 0 ? $"{TextStatistics.Format(row.Summary.Words)} / {TextStatistics.Format(project.TargetWords)} Wörter" : $"{TextStatistics.Format(row.Summary.Words)} Wörter",
+            Text = project.TargetWords > 0
+                ? F("{0} / {1} Wörter", "{0} / {1} words", TextStatistics.Format(row.Summary.Words), TextStatistics.Format(project.TargetWords))
+                : F("{0} Wörter", "{0} words", TextStatistics.Format(row.Summary.Words)),
             FontWeight = FontWeight.SemiBold,
             HorizontalAlignment = HorizontalAlignment.Right,
         });
@@ -273,7 +287,7 @@ public sealed class ProjectsPage : UserControl
 
         if (row.Today != 0)
         {
-            words.Children.Add(new TextBlock { Text = $"heute {(row.Today > 0 ? "+" : "")}{TextStatistics.Format(row.Today)}", FontSize = MatTokens.Type.FsXs, HorizontalAlignment = HorizontalAlignment.Right }.Themed("MatText.Muted"));
+            words.Children.Add(new TextBlock { Text = F("heute {0}{1}", "today {0}{1}", row.Today > 0 ? "+" : "", TextStatistics.Format(row.Today)), FontSize = MatTokens.Type.FsXs, HorizontalAlignment = HorizontalAlignment.Right }.Themed("MatText.Muted"));
         }
 
         var grid = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
@@ -304,7 +318,7 @@ public sealed class ProjectsPage : UserControl
         try
         {
             ProjectService.Delete(id);
-            _message.Show("Das Projekt wurde gelöscht.", InfoSeverity.Success);
+            _message.Show(T("Das Projekt wurde gelöscht.", "The project was deleted."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -322,7 +336,7 @@ public sealed class ProjectsPage : UserControl
         (Ui.WindowOf(this) as MainWindow)?.SaveAll();
         var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Projektdatei speichern",
+            Title = T("Projektdatei speichern", "Save project file"),
             SuggestedFileName = BackupService.SuggestedFileName(row.Project),
             DefaultExtension = BackupService.Extension.TrimStart('.'),
             FileTypeChoices = [ProjectFileType],
@@ -335,7 +349,8 @@ public sealed class ProjectsPage : UserControl
         try
         {
             BackupService.SaveProjectFile(row.Project.Id, path);
-            _message.Show($"„{row.Project.Title}“ wurde als Projektdatei gespeichert ({Path.GetFileName(path)}). Über „Importieren“ lässt sie sich auf jedem Computer öffnen.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ wurde als Projektdatei gespeichert ({1}). Über „Importieren“ lässt sie sich auf jedem Computer öffnen.",
+                "“{0}” was saved as a project file ({1}). With “Import” it can be opened on any computer.", row.Project.Title, Path.GetFileName(path)), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -350,7 +365,7 @@ public sealed class ProjectsPage : UserControl
             return;
         }
 
-        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = "Projektdatei importieren", AllowMultiple = false, FileTypeFilter = [ProjectFileType] });
+        var files = await storage.OpenFilePickerAsync(new FilePickerOpenOptions { Title = T("Projektdatei importieren", "Import project file"), AllowMultiple = false, FileTypeFilter = [ProjectFileType] });
         if (files.Count == 0 || files[0].TryGetLocalPath() is not { } path)
         {
             return;
@@ -361,7 +376,7 @@ public sealed class ProjectsPage : UserControl
             var project = BackupService.ImportProjectFile(path);
             Refresh(_currentProject);
             _list.SelectedItem = (_list.ItemsSource as IEnumerable<ProjectRow>)?.FirstOrDefault(row => row.Project.Id == project.Id);
-            _message.Show($"„{project.Title}“ wurde importiert.", InfoSeverity.Success);
+            _message.Show(F("„{0}“ wurde importiert.", "“{0}” was imported.", project.Title), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -369,15 +384,18 @@ public sealed class ProjectsPage : UserControl
         }
     }
 
-    private static readonly FilePickerFileType ProjectFileType = new("ThixScribe-Projekt") { Patterns = ["*" + BackupService.Extension] };
+    private static FilePickerFileType ProjectFileType => new(T("ThixScribe-Projekt", "ThixScribe project")) { Patterns = ["*" + BackupService.Extension] };
 
     internal static Task<bool> ConfirmDeleteAsync(Control owner, Project project)
     {
         var summary = ProjectService.Summarize(project.Id);
-        return ConfirmDialog.AskAsync(Ui.WindowOf(owner), "Projekt löschen?",
-            $"„{project.Title}“ mit {TextStatistics.Format(summary.Words)} Wörtern in {summary.Scenes} Szenen, allen Figuren, dem Zeitstrahl und dem Denkbrett wird gelöscht – " +
-            "mit der Cloud auf all deinen Computern. Sicherungen im Sicherungsordner bleiben erhalten.",
-            "Löschen", isDestructive: true);
+        return ConfirmDialog.AskAsync(Ui.WindowOf(owner), T("Projekt löschen?", "Delete project?"),
+            F("„{0}“ mit {1} Wörtern in {2} Szenen, allen Figuren, dem Zeitstrahl und dem Denkbrett wird gelöscht – " +
+              "mit der Cloud auf all deinen Computern. Sicherungen im Sicherungsordner bleiben erhalten.",
+              "“{0}” with {1} words in {2} scenes, all characters, the timeline and the think board will be deleted – " +
+              "with the cloud on all your computers. Backups in the backup folder stay.",
+              project.Title, TextStatistics.Format(summary.Words), summary.Scenes),
+            T("Löschen", "Delete"), isDestructive: true);
     }
 
     /// <summary>A project in the list with its numbers.</summary>
@@ -403,7 +421,7 @@ public sealed class ProjectForm : UserControl
     private readonly TextBox _description = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, MinHeight = 220 };
     private readonly NumericUpDown _targetWords = new() { Minimum = 0, Maximum = ProjectService.MaxTargetWords, Increment = 5000, FormatString = "N0", MinWidth = 200 };
     private readonly NumericUpDown _dailyGoal = new() { Minimum = 0, Maximum = ProjectService.MaxDailyGoal, Increment = 100, FormatString = "N0", MinWidth = 200 };
-    private readonly CalendarDatePicker _deadline = new() { MinWidth = 200, Watermark = "Kein Termin", IsTodayHighlighted = true };
+    private readonly CalendarDatePicker _deadline = new() { MinWidth = 200, Watermark = T("Kein Termin", "No deadline"), IsTodayHighlighted = true };
     private readonly ListBox _templates = new();
     private readonly InfoBar _message = new();
     private readonly Button _saveButton = new() { IsDefault = true };
@@ -418,19 +436,23 @@ public sealed class ProjectForm : UserControl
         _title.Themed("MatText.PageTitle");
         _genre.ItemsSource = Texts.Genres;
         AutomationProperties.SetName(_status, "Status");
-        AutomationProperties.SetName(_templates, "Vorlage");
+        AutomationProperties.SetName(_templates, T("Vorlage", "Template"));
 
         var general = Column(
-            Field("Titel", _name, nameof(ProjectInput.Title)),
-            Field("Untertitel", _subtitle, nameof(ProjectInput.Subtitle), "z. B. Roman, Erzählungen, Band 2"),
-            Field("Autorin / Autor", _author, nameof(ProjectInput.Author), "Steht auf der Titelseite des Exports – auch ein Pseudonym."),
+            Field(T("Titel", "Title"), _name, nameof(ProjectInput.Title)),
+            Field(T("Untertitel", "Subtitle"), _subtitle, nameof(ProjectInput.Subtitle), T("z. B. Roman, Erzählungen, Band 2", "e.g. Novel, Stories, Volume 2")),
+            Field(T("Autorin / Autor", "Author"), _author, nameof(ProjectInput.Author), T("Steht auf der Titelseite des Exports – auch ein Pseudonym.", "Appears on the title page of the export – a pen name works too.")),
             Field("Genre", _genre, nameof(ProjectInput.Genre)),
-            Field("Status", _status, nameof(ProjectInput.Status), "„Archiviert“ legt das Projekt weg: Es bleibt lesbar und exportierbar, lässt sich aber nicht mehr ändern."));
-        var description = Column(Field("Beschreibung / Klappentext", _description, nameof(ProjectInput.Description), "Worum geht es? Ein paar Sätze, die neugierig machen."));
+            Field("Status", _status, nameof(ProjectInput.Status), T("„Archiviert“ legt das Projekt weg: Es bleibt lesbar und exportierbar, lässt sich aber nicht mehr ändern.",
+                "“Archived” puts the project away: it stays readable and exportable but can no longer be changed.")));
+        var description = Column(Field(T("Beschreibung / Klappentext", "Description / blurb"), _description, nameof(ProjectInput.Description),
+            T("Worum geht es? Ein paar Sätze, die neugierig machen.", "What is it about? A few sentences that make readers curious.")));
         var goals = Column(
-            Field("Wortziel", _targetWords, nameof(ProjectInput.TargetWords), "Wie viele Wörter soll das Manuskript haben? Ein Roman hat oft 60 000 bis 100 000. 0 = kein Ziel."),
-            Field("Tagesziel", _dailyGoal, nameof(ProjectInput.DailyGoal), "Wörter pro Tag. ThixScribe zeigt den Stand und erinnert dich, wenn du magst."),
-            Field("Abgabetermin", _deadline, nameof(ProjectInput.Deadline), "Mit Termin und Wortziel rechnet ThixScribe aus, wie viel du pro Tag schreiben musst."));
+            Field(T("Wortziel", "Word goal"), _targetWords, nameof(ProjectInput.TargetWords),
+                T("Wie viele Wörter soll das Manuskript haben? Ein Roman hat oft 60 000 bis 100 000. 0 = kein Ziel.", "How many words should the manuscript have? A novel often has 60,000 to 100,000. 0 = no goal.")),
+            Field(T("Tagesziel", "Daily goal"), _dailyGoal, nameof(ProjectInput.DailyGoal), T("Wörter pro Tag. ThixScribe zeigt den Stand und erinnert dich, wenn du magst.", "Words per day. ThixScribe shows where you stand and reminds you if you like.")),
+            Field(T("Abgabetermin", "Deadline"), _deadline, nameof(ProjectInput.Deadline),
+                T("Mit Termin und Wortziel rechnet ThixScribe aus, wie viel du pro Tag schreiben musst.", "With a deadline and a word goal, ThixScribe works out how much you need to write per day.")));
 
         _templates.Theme = Ui.Theme("MatList");
         _templates.ItemContainerTheme = Ui.Theme("MatChoiceRow");
@@ -442,23 +464,29 @@ public sealed class ProjectForm : UserControl
             Children =
             {
                 new TextBlock { Text = template.Name, FontWeight = FontWeight.SemiBold },
-                new TextBlock { Text = $"{template.Description} ({template.Chapters.Count} {(template.Chapters.Count == 1 ? "Kapitel" : "Kapitel")})", TextWrapping = TextWrapping.Wrap }.Themed("MatText.Muted"),
+                new TextBlock
+                {
+                    Text = template.Chapters.Count == 1
+                        ? F("{0} (1 Kapitel)", "{0} (1 chapter)", template.Description)
+                        : F("{0} ({1} Kapitel)", "{0} ({1} chapters)", template.Description, template.Chapters.Count),
+                    TextWrapping = TextWrapping.Wrap,
+                }.Themed("MatText.Muted"),
             },
         });
-        _templateTab = new TabItem { Header = "Vorlage", Content = new DockPanel { Margin = new Thickness(0, 12, 0, 0), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left, Children = { _templates } } };
+        _templateTab = new TabItem { Header = T("Vorlage", "Template"), Content = new DockPanel { Margin = new Thickness(0, 12, 0, 0), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left, Children = { _templates } } };
         _tabs.ItemsSource = new[]
         {
-            new TabItem { Header = "Allgemein", Content = new ScrollViewer { Content = general } },
-            new TabItem { Header = "Beschreibung", Content = new ScrollViewer { Content = description } },
-            new TabItem { Header = "Ziele", Content = new ScrollViewer { Content = goals } },
+            new TabItem { Header = T("Allgemein", "General"), Content = new ScrollViewer { Content = general } },
+            new TabItem { Header = T("Beschreibung", "Description"), Content = new ScrollViewer { Content = description } },
+            new TabItem { Header = T("Ziele", "Goals"), Content = new ScrollViewer { Content = goals } },
             _templateTab,
         };
 
         _saveButton.Themed("MatButton.Primary");
         _saveButton.Click += (_, _) => Save();
-        var back = new Button { Content = new IconLabel { Icon = "back", Text = "Zurück" }, IsCancel = true };
+        var back = new Button { Content = new IconLabel { Icon = "back", Text = T("Zurück", "Back") }, IsCancel = true };
         back.Click += (_, _) => Closed?.Invoke(this, null);
-        _deleteButton.Content = new IconLabel { Icon = "trash", Text = "Löschen" };
+        _deleteButton.Content = new IconLabel { Icon = "trash", Text = T("Löschen", "Delete") };
         _deleteButton.Themed("MatButton.Danger");
         ActionBar.SetSeparated(_deleteButton, true);
         _deleteButton.Click += async (_, _) =>
@@ -510,7 +538,7 @@ public sealed class ProjectForm : UserControl
         _project = project;
         _message.Hide();
         FormErrors.ShowError(this, null, "");
-        _title.Text = project is null ? "Neues Projekt" : project.Title;
+        _title.Text = project is null ? T("Neues Projekt", "New project") : project.Title;
         _name.Text = project?.Title ?? "";
         _subtitle.Text = project?.Subtitle ?? "";
         _author.Text = project?.Author ?? "";
@@ -523,7 +551,7 @@ public sealed class ProjectForm : UserControl
         _templates.SelectedIndex = 0;
         _templateTab.IsVisible = project is null;
         _deleteButton.IsVisible = project is not null;
-        _saveButton.Content = new IconLabel { Icon = project is null ? "plus" : "save", Text = project is null ? "Anlegen" : "Speichern" };
+        _saveButton.Content = new IconLabel { Icon = project is null ? "plus" : "save", Text = project is null ? T("Anlegen", "Create") : T("Speichern", "Save") };
         _tabs.SelectedIndex = 0;
         Avalonia.Threading.Dispatcher.UIThread.Post(() => _name.Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
     }

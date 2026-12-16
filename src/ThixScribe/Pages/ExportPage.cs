@@ -22,10 +22,10 @@ namespace ThixScribe.Pages;
 public sealed class ExportPage : UserControl, IProjectPage
 {
     private readonly ListBox _formats = new();
-    private readonly ComboBox _layout = new() { MinWidth = 260, ItemsSource = new[] { "Normseite (Courier, 30 × 60 Zeichen)", "Buchseite (A5, Serifenschrift, Blocksatz)" }, SelectedIndex = 0 };
-    private readonly CheckBox _titlePage = new() { Content = "Titelseite mit Titel, Autor und Wortzahl", IsChecked = true };
-    private readonly CheckBox _numberChapters = new() { Content = "Kapitel nummerieren („Kapitel 1: …“)", IsChecked = true };
-    private readonly CheckBox _sceneTitles = new() { Content = "Szenentitel als Zwischenüberschriften (sonst „* * *“ zwischen den Szenen)" };
+    private readonly ComboBox _layout = new() { MinWidth = 260, ItemsSource = new[] { T("Normseite (Courier, 30 × 60 Zeichen)", "Standard manuscript page (Courier, 30 × 60 characters)"), T("Buchseite (A5, Serifenschrift, Blocksatz)", "Book page (A5, serif, justified)") }, SelectedIndex = 0 };
+    private readonly CheckBox _titlePage = new() { Content = T("Titelseite mit Titel, Autor und Wortzahl", "Title page with title, author and word count"), IsChecked = true };
+    private readonly CheckBox _numberChapters = new() { Content = T("Kapitel nummerieren („Kapitel 1: …“)", "Number the chapters (in German: “Kapitel 1: …”)"), IsChecked = true };
+    private readonly CheckBox _sceneTitles = new() { Content = T("Szenentitel als Zwischenüberschriften (sonst „* * *“ zwischen den Szenen)", "Scene titles as subheadings (otherwise “* * *” between the scenes)") };
     private readonly ComboBox _minimumStatus = new() { MinWidth = 260 };
     private readonly ListBox _chapters = new() { SelectionMode = SelectionMode.Multiple | SelectionMode.Toggle, MaxHeight = 260 };
     private readonly TextBlock _summary = new() { TextWrapping = TextWrapping.Wrap };
@@ -50,16 +50,16 @@ public sealed class ExportPage : UserControl, IProjectPage
         _formats.SelectedIndex = 0;
         AutomationProperties.SetName(_formats, "Format");
         _formats.SelectionChanged += (_, _) => Refresh();
-        _minimumStatus.ItemsSource = new[] { "Alle Szenen", "ab Rohfassung", "ab Überarbeitet", "nur fertige Szenen" };
+        _minimumStatus.ItemsSource = new[] { T("Alle Szenen", "All scenes"), T("ab Rohfassung", "From draft on"), T("ab Überarbeitet", "From revised on"), T("nur fertige Szenen", "Only finished scenes") };
         _minimumStatus.SelectedIndex = 0;
-        AutomationProperties.SetName(_minimumStatus, "Welche Szenen");
-        AutomationProperties.SetName(_layout, "Seite");
+        AutomationProperties.SetName(_minimumStatus, T("Welche Szenen", "Which scenes"));
+        AutomationProperties.SetName(_layout, T("Seite", "Page"));
         _chapters.Theme = Ui.Theme("MatList");
         _chapters.ItemContainerTheme = Ui.Theme("MatChoiceRow");
         _chapters.ItemTemplate = new FuncDataTemplate<ChapterOutline>((chapter, _) => chapter is null
             ? new Panel()
             : new TextBlock { Text = $"{chapter.Chapter.Title}  ·  {Texts.Words(chapter.WordCount)}", VerticalAlignment = VerticalAlignment.Center });
-        AutomationProperties.SetName(_chapters, "Kapitel");
+        AutomationProperties.SetName(_chapters, T("Kapitel", "Chapters"));
         foreach (var control in new Control[] { _layout, _minimumStatus })
         {
             ((Avalonia.Controls.Primitives.SelectingItemsControl)control).SelectionChanged += (_, _) => Refresh();
@@ -72,8 +72,8 @@ public sealed class ExportPage : UserControl, IProjectPage
 
         _chapters.SelectionChanged += (_, _) => Refresh();
 
-        _layoutField = new MatFormField { Label = "Seite", Hint = "Die Normseite erwarten Verlage und Agenturen; die Buchseite ist zum Lesen und Drucken.", Content = _layout };
-        var chaptersField = new MatFormField { Label = "Kapitel", Hint = "Alle sind gewählt; ein Klick nimmt ein Kapitel heraus oder wieder hinein.", Content = _chapters };
+        _layoutField = new MatFormField { Label = T("Seite", "Page"), Hint = T("Die Normseite erwarten Verlage und Agenturen; die Buchseite ist zum Lesen und Drucken.", "Publishers and agencies expect the standard manuscript page; the book page is for reading and printing."), Content = _layout };
+        var chaptersField = new MatFormField { Label = T("Kapitel", "Chapters"), Hint = T("Alle sind gewählt; ein Klick nimmt ein Kapitel heraus oder wieder hinein.", "All are selected; a click takes a chapter out or puts it back in."), Content = _chapters };
         FormErrors.SetField(chaptersField, nameof(ExportOptions.ChapterIds));
         var options = new StackPanel
         {
@@ -83,7 +83,7 @@ public sealed class ExportPage : UserControl, IProjectPage
             Children =
             {
                 _layoutField,
-                new MatFormField { Label = "Szenen", Content = _minimumStatus, Hint = "Nur Szenen ab diesem Status kommen in die Datei." },
+                new MatFormField { Label = T("Szenen", "Scenes"), Content = _minimumStatus, Hint = T("Nur Szenen ab diesem Status kommen in die Datei.", "Only scenes from this status on go into the file.") },
                 _titlePage,
                 _numberChapters,
                 _sceneTitles,
@@ -91,10 +91,10 @@ public sealed class ExportPage : UserControl, IProjectPage
             },
         };
 
-        _export.Content = new IconLabel { Icon = "upload", Text = "Exportieren …" };
+        _export.Content = new IconLabel { Icon = "upload", Text = T("Exportieren …", "Export …") };
         _export.Themed("MatButton.Primary");
         _export.Click += async (_, _) => await ExportAsync();
-        _openFolder.Content = new IconLabel { Icon = "folder-open", Text = "Ordner öffnen" };
+        _openFolder.Content = new IconLabel { Icon = "folder-open", Text = T("Ordner öffnen", "Open folder") };
         _openFolder.IsVisible = false;
         _openFolder.Click += (_, _) =>
         {
@@ -103,7 +103,7 @@ public sealed class ExportPage : UserControl, IProjectPage
                 Ui.OpenExternal(_lastFolder);
             }
         };
-        var projectFile = new Button { Content = new IconLabel { Icon = "download", Text = "Projektdatei speichern …" } };
+        var projectFile = new Button { Content = new IconLabel { Icon = "download", Text = T("Projektdatei speichern …", "Save project file …") } };
         projectFile.Click += async (_, _) => await SaveProjectFileAsync();
 
         var summaryCard = new Border { Child = _summary, Margin = new Thickness(0, 6, 0, 0), MaxWidth = 720, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatCard");
@@ -113,10 +113,10 @@ public sealed class ExportPage : UserControl, IProjectPage
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = "Exportieren" }.Themed("MatText.PageTitle"),
+                new TextBlock { Text = T("Exportieren", "Export") }.Themed("MatText.PageTitle"),
                 new TextBlock
                 {
-                    Text = "Das Manuskript als Datei – für Verlage und Agenturen (Normseite), für Testleser (Word, PDF) oder für E-Reader (EPUB). Die Texte bleiben dabei unverändert in ThixScribe.",
+                    Text = T("Das Manuskript als Datei – für Verlage und Agenturen (Normseite), für Testleser (Word, PDF) oder für E-Reader (EPUB). Die Texte bleiben dabei unverändert in ThixScribe.", "The manuscript as a file – for publishers and agencies (standard manuscript page), for beta readers (Word, PDF) or for e-readers (EPUB). The texts stay unchanged in ThixScribe."),
                     TextWrapping = TextWrapping.Wrap,
                     MaxWidth = 860,
                     HorizontalAlignment = HorizontalAlignment.Left,
@@ -124,7 +124,7 @@ public sealed class ExportPage : UserControl, IProjectPage
                 _message,
                 new TextBlock { Text = "Format", Margin = new Thickness(0, 6, 0, 0) }.Themed("MatText.SectionTitle"),
                 _formats,
-                new TextBlock { Text = "Inhalt", Margin = new Thickness(0, 10, 0, 0) }.Themed("MatText.SectionTitle"),
+                new TextBlock { Text = T("Inhalt", "Content"), Margin = new Thickness(0, 10, 0, 0) }.Themed("MatText.SectionTitle"),
                 options,
                 summaryCard,
                 new ActionBar { Margin = new Thickness(0, 10, 0, 0), Children = { _export, _openFolder, projectFile } },
@@ -132,7 +132,7 @@ public sealed class ExportPage : UserControl, IProjectPage
         };
         _content = new ScrollViewer { Content = page };
 
-        var toProjects = new Button { Content = new IconLabel { Icon = "book", Text = "Zu den Projekten" }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
+        var toProjects = new Button { Content = new IconLabel { Icon = "book", Text = T("Zu den Projekten", "To the projects") }, HorizontalAlignment = HorizontalAlignment.Left }.Themed("MatButton.Primary");
         toProjects.Click += (_, _) => (Ui.WindowOf(this) as MainWindow)?.ShowProjects();
         _noProject = new StackPanel
         {
@@ -140,8 +140,8 @@ public sealed class ExportPage : UserControl, IProjectPage
             Spacing = 10,
             Children =
             {
-                new TextBlock { Text = "Exportieren" }.Themed("MatText.PageTitle"),
-                new TextBlock { Text = "Öffne zuerst ein Projekt – dann lässt sich sein Manuskript hier exportieren." }.Themed("MatText.Muted"),
+                new TextBlock { Text = T("Exportieren", "Export") }.Themed("MatText.PageTitle"),
+                new TextBlock { Text = T("Öffne zuerst ein Projekt – dann lässt sich sein Manuskript hier exportieren.", "Open a project first – then its manuscript can be exported here.") }.Themed("MatText.Muted"),
                 toProjects,
             },
         };
@@ -214,9 +214,11 @@ public sealed class ExportPage : UserControl, IProjectPage
             // a Normseite holds about 1 500 characters; every paragraph starts a new line (about 60 more)
             var characters = document.Chapters.Sum(chapter => chapter.Scenes.Sum(scene => scene.Paragraphs.Sum(paragraph => paragraph.PlainText.Length + 60)));
             var pages = options.Layout == PageLayout.StandardManuscript && _layoutField.IsVisible
-                ? $" · etwa {Math.Max(1, (int)Math.Ceiling(characters / 1500.0))} Normseiten"
+                ? StandardPages(Math.Max(1, (int)Math.Ceiling(characters / 1500.0)))
                 : "";
-            _summary.Text = $"{ExportService.NameOf(options.Format)}: {document.Chapters.Count} {(document.Chapters.Count == 1 ? "Kapitel" : "Kapitel")}, {scenes} {(scenes == 1 ? "Szene" : "Szenen")}, {Texts.Words(document.Words)}{pages}.";
+            var chapterText = document.Chapters.Count == 1 ? T("1 Kapitel", "1 chapter") : F("{0} Kapitel", "{0} chapters", document.Chapters.Count);
+            var sceneText = scenes == 1 ? T("1 Szene", "1 scene") : F("{0} Szenen", "{0} scenes", scenes);
+            _summary.Text = $"{ExportService.NameOf(options.Format)}: {chapterText}, {sceneText}, {Texts.Words(document.Words)}{pages}.";
             _export.IsEnabled = true;
         }
         catch (BusinessException exception)
@@ -238,7 +240,7 @@ public sealed class ExportPage : UserControl, IProjectPage
         var extension = ExportService.ExtensionOf(options.Format);
         var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Manuskript exportieren",
+            Title = T("Manuskript exportieren", "Export manuscript"),
             SuggestedFileName = ExportService.SuggestedFileName(project, options.Format),
             DefaultExtension = extension.TrimStart('.'),
             FileTypeChoices = [new FilePickerFileType(ExportService.NameOf(options.Format)) { Patterns = ["*" + extension] }],
@@ -254,7 +256,7 @@ public sealed class ExportPage : UserControl, IProjectPage
             var result = await Task.Run(() => ExportService.Export(projectId, options, path));
             _lastFolder = Path.GetDirectoryName(result.Path);
             _openFolder.IsVisible = true;
-            _message.Show($"Exportiert: {Path.GetFileName(result.Path)} ({Texts.Words(result.Words)}, {Ui.FormatSize(result.Bytes)}).", InfoSeverity.Success);
+            _message.Show(F("Exportiert: {0} ({1}, {2}).", "Exported: {0} ({1}, {2}).", Path.GetFileName(result.Path), Texts.Words(result.Words), Ui.FormatSize(result.Bytes)), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -279,10 +281,10 @@ public sealed class ExportPage : UserControl, IProjectPage
         (Ui.WindowOf(this) as MainWindow)?.SaveAll();
         var file = await storage.SaveFilePickerAsync(new FilePickerSaveOptions
         {
-            Title = "Projektdatei speichern",
+            Title = T("Projektdatei speichern", "Save project file"),
             SuggestedFileName = BackupService.SuggestedFileName(project),
             DefaultExtension = BackupService.Extension.TrimStart('.'),
-            FileTypeChoices = [new FilePickerFileType("ThixScribe-Projekt") { Patterns = ["*" + BackupService.Extension] }],
+            FileTypeChoices = [new FilePickerFileType(T("ThixScribe-Projekt", "ThixScribe project")) { Patterns = ["*" + BackupService.Extension] }],
         });
         if (file?.TryGetLocalPath() is not { } path)
         {
@@ -292,7 +294,7 @@ public sealed class ExportPage : UserControl, IProjectPage
         try
         {
             BackupService.SaveProjectFile(projectId, path);
-            _message.Show($"Projektdatei gespeichert: {Path.GetFileName(path)}. Sie enthält das ganze Projekt und lässt sich unter Projekte › Importieren öffnen.", InfoSeverity.Success);
+            _message.Show(F("Projektdatei gespeichert: {0}. Sie enthält das ganze Projekt und lässt sich unter Projekte › Importieren öffnen.", "Project file saved: {0}. It holds the whole project and can be opened under Projects › Import.", Path.GetFileName(path)), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -300,16 +302,21 @@ public sealed class ExportPage : UserControl, IProjectPage
         }
     }
 
+    /// <summary>" · etwa 12 Normseiten" (German as it always was, singular only in English).</summary>
+    private static string StandardPages(int pages) => IsGerman
+        ? $" · etwa {pages} Normseiten"
+        : pages == 1 ? " · about 1 standard manuscript page" : $" · about {pages} standard manuscript pages";
+
     private static Control FormatRow(ExportFormat format)
     {
         var (icon, description) = format switch
         {
-            ExportFormat.Docx => ("file-text", "Für Verlage, Lektorat und Testleser"),
-            ExportFormat.Pdf => ("file", "Normseite oder druckfertige Buchseite"),
-            ExportFormat.Epub => ("book", "E-Book für Tolino, Kobo, Apple Books"),
-            ExportFormat.Markdown => ("code", "Text mit *kursiv* und **fett**"),
-            ExportFormat.Html => ("globe", "Eine Webseite zum Lesen im Browser"),
-            _ => ("type", "Nur der Text, ohne Formatierung"),
+            ExportFormat.Docx => ("file-text", T("Für Verlage, Lektorat und Testleser", "For publishers, editors and beta readers")),
+            ExportFormat.Pdf => ("file", T("Normseite oder druckfertige Buchseite", "Standard manuscript page or print-ready book page")),
+            ExportFormat.Epub => ("book", T("E-Book für Tolino, Kobo, Apple Books", "E-book for Tolino, Kobo, Apple Books")),
+            ExportFormat.Markdown => ("code", T("Text mit *kursiv* und **fett**", "Text with *italic* and **bold**")),
+            ExportFormat.Html => ("globe", T("Eine Webseite zum Lesen im Browser", "A web page to read in the browser")),
+            _ => ("type", T("Nur der Text, ohne Formatierung", "Just the text, without formatting")),
         };
         return new StackPanel
         {

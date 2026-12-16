@@ -96,15 +96,15 @@ internal sealed class TrayIcon : IDisposable
         var last = settings.LastProjectId is { } lastId ? projects.FirstOrDefault(project => project.Id == lastId) : null;
         var today = GoalService.TodayInAllProjects();
         _menu.State = State;
-        _menu.TooltipText = today > 0 ? $"Heute {TextStatistics.Format(today)} Wörter geschrieben" : "Schreiben";
+        _menu.TooltipText = today > 0 ? F("Heute {0} Wörter geschrieben", "{0} words written today", TextStatistics.Format(today)) : T("Schreiben", "Writing");
         _menu.InstallUpdate = _updateAvailable ? () => _app.ShowMainWindow(window => window.ShowSettings(Pages.SettingsPage.UpdatesTab)) : null;
         _menu.ClearOwn();
 
         if (last is not null)
         {
             var id = last.Id;
-            var goal = last.DailyGoal > 0 ? $" · heute {TextStatistics.Format(Math.Max(0, GoalService.Today(id)))} / {TextStatistics.Format(last.DailyGoal)}" : "";
-            _menu.AddOwn($"Weiterschreiben: {Short(last.Title)}{goal}", () => _app.ShowMainWindow(window => window.OpenProject(id)));
+            var goal = last.DailyGoal > 0 ? F(" · heute {0} / {1}", " · today {0} / {1}", TextStatistics.Format(Math.Max(0, GoalService.Today(id))), TextStatistics.Format(last.DailyGoal)) : "";
+            _menu.AddOwn(F("Weiterschreiben: {0}{1}", "Continue writing: {0}{1}", Short(last.Title), goal), () => _app.ShowMainWindow(window => window.OpenProject(id)));
         }
 
         var others = projects.Where(project => project.Id != last?.Id && !project.IsArchived).Take(ProjectsInMenu).ToList();
@@ -119,19 +119,19 @@ internal sealed class TrayIcon : IDisposable
         }
 
         _menu.AddOwnSeparator();
-        _menu.AddOwn("Neues Projekt …", () => _app.ShowMainWindow(window =>
+        _menu.AddOwn(T("Neues Projekt …", "New project …"), () => _app.ShowMainWindow(window =>
         {
             window.ShowProjects();
             window.ProjectsPage.ShowNew();
         }));
         if (projects.Count > 0)
         {
-            _menu.AddOwn("Jetzt sichern", () => _ = BackupAsync());
+            _menu.AddOwn(T("Jetzt sichern", "Back up now"), () => _ = BackupAsync());
         }
 
         if (settings.Cloud.IsConnected)
         {
-            _menu.AddOwn("Jetzt synchronisieren", SyncService.Kick);
+            _menu.AddOwn(T("Jetzt synchronisieren", "Sync now"), SyncService.Kick);
         }
     }
 
@@ -141,12 +141,12 @@ internal sealed class TrayIcon : IDisposable
         try
         {
             var count = await Task.Run(BackupService.BackupNow);
-            ShowNotification("Gesichert", count == 1 ? "1 Projekt wurde gesichert." : $"{count} Projekte wurden gesichert.",
+            ShowNotification(T("Gesichert", "Backed up"), count == 1 ? T("1 Projekt wurde gesichert.", "1 project was backed up.") : F("{0} Projekte wurden gesichert.", "{0} projects were backed up.", count),
                 navigate: window => window.ShowSettings(Pages.SettingsPage.BackupTab));
         }
         catch (Core.Models.BusinessException exception)
         {
-            ShowNotification("Sicherung fehlgeschlagen", exception.Message, isWarning: true);
+            ShowNotification(T("Sicherung fehlgeschlagen", "Backup failed"), exception.Message, isWarning: true);
         }
     }
 

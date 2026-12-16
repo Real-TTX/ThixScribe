@@ -33,10 +33,10 @@ public static class ElementService
 
     public static StoryElement Update(Guid id, ElementInput input)
     {
-        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, "Dieser Eintrag");
+        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, T("Dieser Eintrag", "This entry"));
         if (input.Kind != element.Kind)
         {
-            throw new BusinessException("Die Art eines Eintrags lässt sich nicht ändern. Lege einen neuen an.", nameof(ElementInput.Kind));
+            throw new BusinessException(T("Die Art eines Eintrags lässt sich nicht ändern. Lege einen neuen an.", "The kind of an entry cannot be changed. Create a new one."), nameof(ElementInput.Kind));
         }
 
         var updated = Apply(element, input, project.Id) with { UpdateDate = AppClock.Stamp() };
@@ -48,15 +48,15 @@ public static class ElementService
     /// <summary>Sets the picture (PNG bytes, already scaled by the UI to at most 512 px) or removes it (null).</summary>
     public static StoryElement SetPicture(Guid id, byte[]? png)
     {
-        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, "Dieser Eintrag");
+        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, T("Dieser Eintrag", "This entry"));
         if (png is { Length: > MaxPictureBytes })
         {
-            throw new BusinessException("Das Bild ist zu groß (höchstens 1 MB).", nameof(StoryElement.Picture));
+            throw new BusinessException(T("Das Bild ist zu groß (höchstens 1 MB).", "The picture is too large (at most 1 MB)."), nameof(StoryElement.Picture));
         }
 
         if (png is not null && !IsPng(png))
         {
-            throw new BusinessException("Das Bild konnte nicht gelesen werden.", nameof(StoryElement.Picture));
+            throw new BusinessException(T("Das Bild konnte nicht gelesen werden.", "The picture could not be read."), nameof(StoryElement.Picture));
         }
 
         var updated = element with { Picture = png, UpdateDate = AppClock.Stamp() };
@@ -68,7 +68,7 @@ public static class ElementService
     /// <summary>Deletes an element and takes it out of the scenes, events and cards of its project.</summary>
     public static void Delete(Guid id)
     {
-        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, "Dieser Eintrag");
+        var (element, project) = AccessGuard.EnsureWritable<StoryElement>(id, T("Dieser Eintrag", "This entry"));
         var now = AppClock.Stamp();
         ScribeStore.InTransaction(() =>
         {
@@ -108,24 +108,24 @@ public static class ElementService
     {
         if (!Enum.IsDefined(input.Kind))
         {
-            throw new BusinessException("Diese Art gibt es nicht.", nameof(ElementInput.Kind));
+            throw new BusinessException(T("Diese Art gibt es nicht.", "This kind does not exist."), nameof(ElementInput.Kind));
         }
 
         var name = (input.Name ?? "").Trim();
         if (name.Length == 0)
         {
-            throw new BusinessException(input.Kind == ElementKind.Note ? "Bitte gib einen Titel an." : "Bitte gib einen Namen an.", nameof(ElementInput.Name));
+            throw new BusinessException(input.Kind == ElementKind.Note ? T("Bitte gib einen Titel an.", "Please enter a title.") : T("Bitte gib einen Namen an.", "Please enter a name."), nameof(ElementInput.Name));
         }
 
         if (name.Length > MaxNameLength)
         {
-            throw new BusinessException($"Der Name ist zu lang (höchstens {MaxNameLength} Zeichen).", nameof(ElementInput.Name));
+            throw new BusinessException(F("Der Name ist zu lang (höchstens {0} Zeichen).", "The name is too long (at most {0} characters).", MaxNameLength), nameof(ElementInput.Name));
         }
 
         var duplicate = List(projectId, input.Kind).FirstOrDefault(other => other.Id != element.Id && string.Equals(other.Name, name, StringComparison.CurrentCultureIgnoreCase));
         if (duplicate is not null && input.Kind != ElementKind.Note)
         {
-            throw new BusinessException($"„{name}“ gibt es in diesem Projekt schon.", nameof(ElementInput.Name));
+            throw new BusinessException(F("„{0}“ gibt es in diesem Projekt schon.", "“{0}” already exists in this project.", name), nameof(ElementInput.Name));
         }
 
         var allowed = ElementFields.For(input.Kind).Select(field => field.Key).ToHashSet();
@@ -139,7 +139,7 @@ public static class ElementService
 
             if (value.Length > MaxFieldLength)
             {
-                throw new BusinessException($"Der Text ist zu lang (höchstens {MaxFieldLength} Zeichen).", key);
+                throw new BusinessException(F("Der Text ist zu lang (höchstens {0} Zeichen).", "The text is too long (at most {0} characters).", MaxFieldLength), key);
             }
 
             fields[key] = value.TrimEnd();
@@ -147,7 +147,7 @@ public static class ElementService
 
         if (input.ColorIndex is < 0 or > 7)
         {
-            throw new BusinessException("Diese Farbe gibt es nicht.", nameof(ElementInput.ColorIndex));
+            throw new BusinessException(T("Diese Farbe gibt es nicht.", "This color does not exist."), nameof(ElementInput.ColorIndex));
         }
 
         return element with

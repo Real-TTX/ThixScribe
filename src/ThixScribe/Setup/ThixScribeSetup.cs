@@ -47,7 +47,7 @@ internal static class ThixScribeSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -76,35 +76,39 @@ internal static class ThixScribeSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Deine Projekte bleiben erhalten (und in der MatCloud, wenn verbunden). Sicherungen in „Dokumente/ThixScribe“ bleiben immer."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Deine Projekte bleiben erhalten (und in der MatCloud, wenn verbunden). Sicherungen in „Dokumente/ThixScribe“ bleiben immer.",
+                    "The program, the Start menu entry, the desktop shortcut and the autostart are removed. Your projects stay (and in MatCloud, if connected). Backups in “Documents/ThixScribe” always stay.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes ThixScribe wird beendet und danach wieder gestartet. Deine Projekte bleiben erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note(T("Ein laufendes ThixScribe wird beendet und danach wieder gestartet. Deine Projekte bleiben erhalten.",
+                    "A running ThixScribe is closed and started again afterwards. Your projects stay."))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own: wrapped
                 // inside a sentence the path breaks after "C:".
                 MatSetupStep.Welcome(
-                    "ThixScribe ist dein Schreibprogramm für Romane und Geschichten: Manuskript, Figuren und Orte, Zeitstrahl, Denkbrett, Stilanalyse und Schreibziele an einem Ort.",
-                    Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    T("ThixScribe ist dein Schreibprogramm für Romane und Geschichten: Manuskript, Figuren und Orte, Zeitstrahl, Denkbrett, Stilanalyse und Schreibziele an einem Ort.",
+                        "ThixScribe is your writing program for novels and stories: manuscript, characters and places, timeline, think board, style analysis and writing goals in one place."),
+                    Note(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"ThixScribe {AppInfo.Version} ist installiert. Öffne es über das Startmenü.");
+            : MatSetupStep.Finish(F("ThixScribe {0} ist installiert. Öffne es über das Startmenü.", "ThixScribe {0} is installed. Open it from the Start menu.", AppInfo.Version));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         var window = new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meine Projekte auf diesem Computer löschen",
-            DeleteDataDescription = "Die Datenbank mit allen Projekten und die Einstellungen. Ohne Haken bleiben sie für eine spätere Installation erhalten. Sicherungen in „Dokumente/ThixScribe“ bleiben immer.",
+            DeleteDataText = T("Auch meine Projekte auf diesem Computer löschen", "Also delete my projects on this computer"),
+            DeleteDataDescription = T("Die Datenbank mit allen Projekten und die Einstellungen. Ohne Haken bleiben sie für eine spätere Installation erhalten. Sicherungen in „Dokumente/ThixScribe“ bleiben immer.",
+                "The database with all projects and the settings. Unchecked, they stay for a later installation. Backups in “Documents/ThixScribe” always stay."),
         });
         return window;
     }
@@ -118,7 +122,8 @@ internal static class ThixScribeSetup
         var config = InstallerOptions.Config;
         if (config.Autostart is { } autostart)
         {
-            yield return MatSetupOption.Autostart("Mit „Anwendung ins Tray minimieren“ im Infobereich, sonst mit Fenster") with { IsOn = autostart.Default };
+            yield return MatSetupOption.Autostart(T("Mit „Anwendung ins Tray minimieren“ im Infobereich, sonst mit Fenster",
+                "With “Minimize to tray” in the notification area, otherwise with the window")) with { IsOn = autostart.Default };
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -128,12 +133,12 @@ internal static class ThixScribeSetup
 
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, ThixScribe startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(T("Neue Versionen ohne Rückfrage, ThixScribe startet danach neu", "New versions without asking, ThixScribe restarts afterwards")) with { IsOn = updates.Default };
         }
 
         // ThixScribe opens no files: installer.json offers no file types, so there is no switch for them.
@@ -165,5 +170,5 @@ internal static class ThixScribeSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "Programm und Projekte wurden entfernt." : "Das Programm wurde entfernt. Deine Projekte bleiben erhalten.";
+        deleteData ? T("Programm und Projekte wurden entfernt.", "The program and the projects were removed.") : T("Das Programm wurde entfernt. Deine Projekte bleiben erhalten.", "The program was removed. Your projects stay.");
 }
