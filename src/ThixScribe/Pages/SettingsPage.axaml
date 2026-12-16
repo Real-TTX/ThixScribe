@@ -30,6 +30,7 @@
                   <ComboBoxItem Content="Dunkel" />
                 </ComboBox>
               </mat:MatSettingRow>
+              <mat:MatLanguageRow x:Name="LanguageRow" />
               <mat:MatSettingRow Title="An das Tagesziel erinnern" Description="Eine Mitteilung zur gewählten Uhrzeit, wenn das Tagesziel des zuletzt geöffneten Projekts noch nicht erreicht ist.">
                 <StackPanel Orientation="Horizontal" Spacing="12">
                   <ComboBox x:Name="ReminderTimeChoice" MinWidth="110" AutomationProperties.Name="Uhrzeit der Erinnerung" />

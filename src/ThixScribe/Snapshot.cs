@@ -22,6 +22,7 @@ namespace ThixScribe;
 internal static class Snapshot
 {
     public const string Argument = "--snapshot";
+    public const string LanguageArgument = "--language";
 
     /// <summary>What every picture shows as version, channel and computer.</summary>
     public const string Version = "1.0.0";
@@ -64,11 +65,14 @@ internal static class Snapshot
         }
 
         var folder = Path.GetFullPath(args[index + 1]);
+        // the pictures are German (docs/images) unless "--language en" asks for the English ones, whatever the language of the machine
+        var language = Array.IndexOf(args, LanguageArgument) is var at and >= 0 && at + 1 < args.Length ? MatDesktop.MatLanguage.Normalize(args[at + 1]) ?? MatDesktop.MatLanguage.German : MatDesktop.MatLanguage.German;
         AppBuilder.Configure<App>()
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .SetupWithoutStarting();
         AvaloniaSynchronizationContext.InstallIfNeeded();
+        App.ApplyLanguage(language);
 
         int exitCode;
         try
@@ -117,7 +121,8 @@ internal static class Snapshot
         using (Isolate())
         {
             SampleProjects.Create();
-            SettingsService.Remember(settings => settings with { LastProjectId = SampleProjects.ProjectId, SampleOffered = true });
+            // the setting Language is the one the pictures are drawn in (the row shows it chosen, without "Restart now")
+            SettingsService.Remember(settings => settings with { LastProjectId = SampleProjects.ProjectId, SampleOffered = true, Language = MatDesktop.MatLanguage.Setting });
             foreach (var theme in Themes)
             {
                 Application.Current.RequestedThemeVariant = theme == "dark" ? ThemeVariant.Dark : ThemeVariant.Light;

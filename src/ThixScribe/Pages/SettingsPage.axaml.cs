@@ -53,6 +53,8 @@ public partial class SettingsPage : UserControl
         TrayRow.Description = TrayBehavior.Description;
         TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
+        LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
+        LanguageRow.RestartRequested += (_, _) => App.Instance.Restart();
         ReminderSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { RemindDailyGoal = ReminderSwitch.IsChecked == true }));
         ReminderTimeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { ReminderMinutes = (6 + Math.Max(0, ReminderTimeChoice.SelectedIndex)) * 60 }));
         DailyGoalBox.ValueChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { DefaultDailyGoal = (int)(DailyGoalBox.Value ?? 0) }));
@@ -100,6 +102,7 @@ public partial class SettingsPage : UserControl
             TraySwitch.IsChecked = settings.MinimizeToTray;
             TraySwitch.IsEnabled = !locked;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
+            LanguageRow.Show(settings.Language);
             ReminderSwitch.IsChecked = settings.RemindDailyGoal;
             ReminderTimeChoice.SelectedIndex = Math.Clamp(settings.ReminderMinutes / 60 - 6, 0, 17);
             DailyGoalBox.Value = settings.DefaultDailyGoal;
@@ -114,7 +117,7 @@ public partial class SettingsPage : UserControl
             BackupFolderRow.Description = BackupService.BackupFolder;
             LastBackupText.Text = settings.LastBackup is { } lastBackup ? $"Zuletzt gesichert: {Ui.FormatDateTime(lastBackup)}" : "Noch keine Sicherung.";
             ResetBackupFolderButton.IsVisible = settings.BackupFolder.Length > 0;
-            foreach (var control in new Control[] { ThemeChoice, ReminderSwitch, ReminderTimeChoice, DailyGoalBox, FontChoice, FontSizeChoice, LineSpacingChoice, TextWidthChoice,
+            foreach (var control in new Control[] { ThemeChoice, LanguageRow, ReminderSwitch, ReminderTimeChoice, DailyGoalBox, FontChoice, FontSizeChoice, LineSpacingChoice, TextWidthChoice,
                          TypewriterSwitch, MarkStyleSwitch, BackupChoice, KeepBackupsChoice, ChooseBackupFolderButton, ResetBackupFolderButton, CheckUpdatesSwitch, AutoInstallSwitch })
             {
                 control.IsEnabled = !locked;
