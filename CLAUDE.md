@@ -12,6 +12,7 @@ EPUB, Markdown, text, HTML), project files and automatic **backups**. **MatCloud
 `../MatCloud`, app id `scribe`, the **general sync**, no module of its own) keeps every project the same on every device. UI in **German and English**
 (MatDesign docs/LANGUAGES.md): the system decides, the setting Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code,
 comments and identifiers English.
+The sign-in at MatCloud starts with `https://matcloud.info` (`SyncService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 
 Stack: **.NET 10**, C#. Desktop: **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign: Fluent in the colours of the
 tokens, title bar, menu, tray, setup window), **AvaloniaEdit 11.4** (the editor of a scene), SQLite (Microsoft.Data.Sqlite), SkiaSharp (the

@@ -174,7 +174,7 @@ MatCloud ist die selbst betriebene Cloud der Thix-Apps. Mit ihr sind deine Proje
 
 **Verbinden:** Einstellungen › Cloud.
 
-1. Die Adresse der MatCloud eintragen.
+1. Die Adresse steht schon da (`https://matcloud.info`); nur ändern, wenn du eine eigene MatCloud betreibst.
 2. **Im Browser anmelden:** ThixScribe zeigt einen Code. Du meldest dich auf der Seite der Cloud an, mit Passwort oder über MatIdentity, und bestätigst den Code.
 3. Oder mit Benutzername und Passwort eines lokalen Kontos. Das Passwort wird nie gespeichert, nur ein Geräte-Token, geschützt über DPAPI unter Windows und den Schlüsselbund unter macOS.
 
