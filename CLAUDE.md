@@ -51,7 +51,7 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   pins German words and de-DE formats; `THIXSCRIBE_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push);
   `LanguageTests` opens every page, tab and form in English and fails for a German word. Snapshots: `--language en` draws them in English (German
   without it); the self test runs in German.
-- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.6.3): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
+- **MatDesktop** (`src/ThixScribe/MatDesktop/`) is a COPY from MatDesign (0.6.4): never edit it here; `UiTests.The_copy_of_MatDesktop_is_unchanged`.
   The menu of the program on macOS (`DisableDefaultApplicationMenuItems` in ThixScribe's own `MacOSPlatformOptions` – never `UseMatAppMenu`, Avalonia
   keeps only the last options of a type –, `MatAppMenu.Install` in `App.Initialize`): "Über ThixScribe" opens Über and "Einstellungen …" (⌘,)
   Einstellungen of the main window (`App.ShowMainWindow`: shown again when it was hidden), "ThixScribe beenden" (⌘Q) is `ExitApplication` like
