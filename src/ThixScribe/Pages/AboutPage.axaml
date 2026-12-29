@@ -16,7 +16,7 @@
                 <TextBlock FontSize="{DynamicResource Mat.FontSize2xl}" FontWeight="SemiBold">
                   <Run Text="Thix" /><Run Text="Scribe" Foreground="{DynamicResource Mat.AccentText}" />
                 </TextBlock>
-                <TextBlock Text="{mat:T Speicheranalyse für Windows und macOS, Storage analysis for Windows and macOS}" Theme="{StaticResource MatText.Muted}" />
+                <TextBlock Text="{mat:T 'Schreibprogramm für Windows, macOS und Linux', 'Writing program for Windows, macOS and Linux'}" Theme="{StaticResource MatText.Muted}" />
                 <SelectableTextBlock x:Name="VersionText" FontSize="{DynamicResource Mat.FontSizeSm}" />
               </StackPanel>
             </StackPanel>
