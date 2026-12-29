@@ -2,7 +2,7 @@
 
 # ThixScribe
 
-Das Schreibprogramm für Romane und Geschichten, für Windows und macOS (C#, Avalonia mit MatDesktop). Es bietet:
+Das Schreibprogramm für Romane und Geschichten, für Windows, macOS und Linux (C#, Avalonia mit MatDesktop). Es bietet:
 
 - das Manuskript in Kapiteln und Szenen
 - Figuren, Orte und Recherche
@@ -138,6 +138,7 @@ Fertige Builds liegen unter [Releases](https://github.com/Real-TTX/ThixScribe/re
 
 - **Windows:** `ThixScribeSetup.exe` installiert ThixScribe ohne Administratorrechte für dein Benutzerkonto nach `%LocalAppData%\Programs\ThixScribe`. Die Exe ist zugleich ihr eigenes Setup: Starten installiert oder aktualisiert, „Installierte Apps“ deinstalliert.
 - **macOS:** `ThixScribe-macOS-arm64.dmg` (Apple Silicon) oder `ThixScribe-macOS-x64.dmg` (Intel) öffnen und ThixScribe in „Programme“ ziehen.
+- **Linux** (x64): `ThixScribe-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder.
 
 Das Setup fragt nach dem Autostart bei der Anmeldung und nach „Anwendung ins Tray minimieren“, beides ist zunächst aus. Beides lässt sich später unter Einstellungen › Allgemein ändern.
 
