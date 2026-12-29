@@ -368,3 +368,4 @@ jobs:
           for arch in arm64 x64; do cp "ThixScribe-macOS-${arch}.dmg" "ThixScribe-${version}-macOS-${arch}.dmg"; done
           gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixScribe ${version}" --generate-notes \
             "ThixScribeSetup-${version}.exe" "ThixScribe-${version}-macOS-arm64.dmg" "ThixScribe-${version}-macOS-x64.dmg"
+          gh release upload "v${version}" *-linux-x64.tar.gz
