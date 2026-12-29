@@ -371,11 +371,31 @@ internal sealed class PdfWriter : IDisposable
                     (false, true) => SKFontStyle.Bold,
                     _ => SKFontStyle.Normal,
                 };
-                face = SKTypeface.FromFamilyName(family, style) ?? SKTypeface.Default;
+                face = Find(style);
                 _faces[(italic, bold)] = face;
             }
 
             return face;
+        }
+
+        /// <summary>The font of the page, on a computer without it (Linux) one of its kind. SkiaSharp's default font may have no letter there: it comes last.</summary>
+        private SKTypeface Find(SKFontStyle style)
+        {
+            string[] alike = family == "Courier New" ? ["Liberation Mono", "DejaVu Sans Mono", "Noto Sans Mono"] : ["Gelasio", "Liberation Serif", "Noto Serif", "DejaVu Serif"];
+            foreach (var name in alike.Prepend(family))
+            {
+                if (SKFontManager.Default.MatchFamily(name, style) is { } face)
+                {
+                    if (face.GlyphCount > 0 && string.Equals(face.FamilyName, name, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return face;
+                    }
+
+                    face.Dispose();
+                }
+            }
+
+            return SKFontManager.Default.MatchCharacter(family, style, null, 'a') ?? SKTypeface.Default;
         }
 
         public void Dispose()
