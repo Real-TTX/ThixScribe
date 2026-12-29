@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixScribe is
 
-Writing software for authors on **Windows and macOS** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), in the spirit of the big
+Writing software for authors on **Windows, macOS and Linux** (desktop app with a window; a tray / menu bar icon with "Anwendung ins Tray minimieren"), in the spirit of the big
 German author programs but our own: **projects** (books) with a **manuscript** of chapters and scenes, the **world** (characters, places,
 items, groups, research notes), a **timeline** on plot lines, a **think board**, a **style analysis** (repetitions, filler words, long
 sentences, passive voice, stock phrases, readability …), **goals** with statistics, the **export** (Word, PDF as Normseite or book page,
@@ -61,6 +61,10 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
 - `THIXSCRIBE_DATA_DIR=<folder>` runs an own instance with its own data (its backups go into `<folder>/Sicherungen`).
 - `scripts/package-macos.sh` builds `ThixScribe.app` (Dock icon, Documents usage description for the backups, ad-hoc signature), the update
   zip and the dmg.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixScribe-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixScribe`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on an empty
+  desktop in the CI job `linux`. The three scripts and `LinuxApp.cs` are COPIES from MatLauncher (`tools/linux`; package, places and
+  limits: its docs/LINUX.md): never edit them here, change them there and run `node tools/linux/copy.mjs ../ThixScribe`.
 
 ## Map
 
@@ -151,7 +155,7 @@ tests/ThixScribe.Tests  CoreTests, SyncTests, UiTests, the page tests, PlatformT
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no other
   names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 single file = `ThixScribeSetup.exe`, self test), macOS (test, publish
-  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), publish (manifest `thixscribe-update.json` with `installer`, rolling releases
+  osx-arm64 + osx-x64, `package-macos.sh` → dmg/zip), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest `thixscribe-update.json` with `installer`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main). GitHub Actions must be enabled for the repository
   (Settings › Actions › General) before the first push builds anything.
 - MatCloud knows the app id `scribe` since contract 1.10.0.
