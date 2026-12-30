@@ -6,7 +6,6 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixScribe.Controls;
@@ -14,6 +13,7 @@ using ThixScribe.Core.Business;
 using ThixScribe.Core.Models;
 using ThixScribe.Dialogs;
 using ThixScribe.Pages;
+using static ThixScribe.Tests.UiLoop;
 
 namespace ThixScribe.Tests;
 
@@ -420,19 +420,6 @@ public sealed class OrganizerPageTests
         }
 
         Assert.True(condition(), "the condition did not hold within five seconds");
-    }
-
-    private static void Settle(Window window, bool waitLonger = false)
-    {
-        for (var round = 0; round < (waitLonger ? 30 : 8); round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(waitLonger ? 30 : 15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     private static void Save(Window window, string name)

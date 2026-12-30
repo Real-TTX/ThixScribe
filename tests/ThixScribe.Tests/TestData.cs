@@ -16,6 +16,7 @@ internal sealed class TestData : IDisposable
 {
     public TestData()
     {
+        UiTestApp.BeginTest();
         Folder = Path.Combine(Path.GetTempPath(), "thixscribe-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
         ScribeStore.Close();
@@ -37,6 +38,18 @@ internal sealed class TestData : IDisposable
     public List<(string Action, string Path)> Actions { get; } = [];
 
     public void Dispose()
+    {
+        try
+        {
+            UiTestApp.CloseWindows();
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    private void Restore()
     {
         SyncService.Stop();
         ScribeStore.Close();

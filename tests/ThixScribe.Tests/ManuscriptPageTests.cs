@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -8,6 +7,7 @@ using ThixScribe.Core.Business;
 using ThixScribe.Core.Infrastructure;
 using ThixScribe.Core.Models;
 using ThixScribe.Pages;
+using static ThixScribe.Tests.UiLoop;
 
 namespace ThixScribe.Tests;
 
@@ -155,7 +155,7 @@ public sealed class ManuscriptPageTests
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
+            RunFor(TimeSpan.FromMilliseconds(15));
         }
 
         Dispatcher.UIThread.RunJobs();

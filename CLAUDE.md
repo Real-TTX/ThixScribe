@@ -31,6 +31,11 @@ TRAY and SETUP. The scaffolding (setup, updates, autostart, tray, self test, sna
   `AnalysisAndGoalsPageTests`) and `PlatformTests` (setup, autostart, updates). `THIXSCRIBE_SCREENSHOTS=<folder>` keeps the
   screenshots. Tests never touch real projects, backups, the Keychain, the registry or LaunchAgents (`TestData`); a test's main window
   only hides where closing it would end ThixScribe (`TestWindows.HiddenOnExit`).
+- **UI tests** (`[AvaloniaFact]`) run on the UI thread, so the app goes on only when the test lets it: through `Settle`, `WaitUntil` and `RunFor` of
+  `UiLoop` (`using static ThixScribe.Tests.UiLoop;`), never through a pump of their own. `Dispatcher.RunJobs` looks at the timers only after a job it
+  ran: in a window at rest no `DispatcherTimer` fired. `TestData` begins and ends every test: it waits until the app of the UI test before is gone, and
+  closes the windows a test left (`UiTestApp`; `UiTestAppTests` holds both). Every step that runs tests has `timeout-minutes` and `--blame-hang-timeout`
+  (`WorkflowTests`): a test that hangs is named and ends the job.
 - **Snapshots:** `dotnet run --project src/ThixScribe -- --snapshot docs/images [--language en]` draws every window headless (light, dark, 1x, natural size)
   from `SampleProjects` ("Der Leuchtturm von Kerrin") with pinned clock 30.11.2026 14:32, version 1.0.0, computer ANNA-PC: `setup-*`,
   `main-{projects,project,manuscript,focus,organizer,element,timeline,board,analysis,goals,export,settings,writing,cloud,cloud-code,about,folded}`,
