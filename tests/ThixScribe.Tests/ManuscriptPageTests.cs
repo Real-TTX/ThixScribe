@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
@@ -8,6 +7,7 @@ using ThixScribe.Core.Business;
 using ThixScribe.Core.Infrastructure;
 using ThixScribe.Core.Models;
 using ThixScribe.Pages;
+using static ThixScribe.Tests.UiLoop;
 
 namespace ThixScribe.Tests;
 
@@ -28,10 +28,10 @@ public sealed class ManuscriptPageTests
         var scene = page.CurrentScene!;
 
         page.Editor.Editor.Document.Insert(0, "Es war einmal ein Leuchtturm.");
-        Settle(window);
-        Assert.True(page.IsDirty);
+        Assert.True(page.IsDirty); // before anything settles: the page saves by itself after 1.5 seconds, and a busy computer can need longer than that
         Assert.Equal("", ManuscriptService.GetScene(scene.Id)!.Text);
 
+        Settle(window);
         window.ShowProjects(); // leaving the page saves
         Settle(window);
         Assert.Equal("Es war einmal ein Leuchtturm.", ManuscriptService.GetScene(scene.Id)!.Text);
@@ -155,7 +155,7 @@ public sealed class ManuscriptPageTests
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
+            RunFor(TimeSpan.FromMilliseconds(15));
         }
 
         Dispatcher.UIThread.RunJobs();

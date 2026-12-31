@@ -2,16 +2,15 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using Avalonia.Automation;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixScribe.Controls;
 using ThixScribe.Core.Business;
 using ThixScribe.Core.Models;
 using ThixScribe.Pages;
+using static ThixScribe.Tests.UiLoop;
 
 namespace ThixScribe.Tests;
 
@@ -306,18 +305,5 @@ public sealed partial class LanguageTests : IDisposable
                 yield return content.Content as string;
                 break;
         }
-    }
-
-    private static void Settle(Window window, bool waitLonger = false)
-    {
-        for (var round = 0; round < (waitLonger ? 30 : 8); round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(waitLonger ? 30 : 15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 }

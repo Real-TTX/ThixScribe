@@ -4,13 +4,13 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using ThixScribe.Controls;
 using ThixScribe.Core.Business;
 using ThixScribe.Core.Infrastructure;
 using ThixScribe.Core.Models;
 using ThixScribe.Pages;
+using static ThixScribe.Tests.UiLoop;
 
 namespace ThixScribe.Tests;
 
@@ -352,29 +352,6 @@ public sealed class AnalysisAndGoalsPageTests
         window.Height = height;
         Settle(window);
         return window;
-    }
-
-    /// <summary>Runs the dispatcher until the condition holds (background work), at most five seconds.</summary>
-    private static void WaitUntil(Window window, Func<bool> condition)
-    {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition() && watch.Elapsed < TimeSpan.FromSeconds(5))
-        {
-            Settle(window);
-        }
-    }
-
-    private static void Settle(Window window, bool waitLonger = false)
-    {
-        for (var round = 0; round < (waitLonger ? 30 : 8); round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(waitLonger ? 30 : 15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     private static void Save(Window window, string name)
